@@ -46,32 +46,41 @@ async go(c) {
   function run(i) { scene++; const s = scene; c.unfinger(); body.style.transform = ''; [...foot.children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); root.classList.toggle('home', !!i); (i ? home : lock)(() => c.ok && scene === s && root.isConnected); }
   run(0);
 }};
-/* ---------- three forms of every play: the chat, the lock screen, the Dynamic Island ----------
-   The lock screen has room for a card with buttons. The island is one line until you tap it, then it opens over whatever
-   you were doing. The same short round runs in both, played with taps, because taps are what the real ones allow. */
+/* ---------- three forms of every play: the chat, the lock screen with its Dynamic Island, a widget ----------
+   The lock screen is one place: the first message is a card you answer right there, what your friend says back shows up in
+   the island on top, and the next message opens in the island itself. The widget is always there on the home screen and
+   changes in place. The same short round runs in both, played with taps, because taps are what the real ones allow. */
 const APPS = [['📞', '#34C759', 'Phone'], ['🎵', '#FF375F', 'Music'], ['⛅️', '#3A8DF0', 'Weather'], ['🗺️', '#D7F0C8', 'Maps'], ['⏰', '#1C1C1E', 'Clock'], ['📝', '#FFE08A', 'Notes'], ['🎧', '#8E5CF7', 'Podcasts'], ['📚', '#FF9500', 'Books']];
 const NM = {theo: 'Max', mia: 'Mia', you: 'You'}, pic = n => make('img', {src: `photos/${n}.jpg`, alt: n, draggable: false});
-/* u: open(who, text, ...what is in the card) · says(who, text) changes the message on top · keys(list) resolves with the one you tapped */
+/* u: open(who, text, ...what is in the card) · ask(who, text) changes the question · says(who, text) is a friend answering · keys(list) resolves with the one you tapped */
 function shell(c, form) {
-  const root = make('div.srf.out.fm.' + form + (form === 'island' ? '.home' : ''), {}), isl = make('div.isl.odot', {}), body = make('div.obody', {}); c.scr.append(root); root.append(make('div.oisl', {}, isl), body);
-  const time = make('div.tm', {}, make('small', {}, 'Friday'), make('b', {}, '5:58')), pop = () => isl.animate([{transform: 'scale(.7,.6)'}, {transform: 'scale(1.03)'}, {transform: 'none'}], {duration: 380, easing: 'ease-out'});
-  if (form === 'lock') body.append(time); else body.append(make('div.ap.apx', {ariaHidden: true}, ...APPS.map(([e, bg, n]) => make('div', {}, make('i', {style: 'background:' + bg}, e), make('small', {}, n)))), make('div.octip', {}, 'You are doing something else'));
-  let box = null, top = null, dock = null; const ok = () => c.ok && root.isConnected;
+  const lock = form === 'lock', root = make('div.srf.out.fm.' + form + (lock ? '' : '.home'), {}), isl = make('div.isl.odot', {}), body = make('div.obody', {}); c.scr.append(root); root.append(make('div.oisl', {}, isl), body);
+  const pop = () => isl.animate([{transform: 'scale(.7,.6)'}, {transform: 'scale(1.03)'}, {transform: 'none'}], {duration: 380, easing: 'ease-out'}), wide = lock ? null : make('div.ocard.owc', {}, make('div.oidle', {}, ava('theo'), ava('mia'), make('b', {}, 'Your friends live here')));
+  if (lock) body.append(make('div.tm', {}, make('small', {}, 'Friday'), make('b', {}, '5:58'))); else body.append(wide, make('small.okn', {}, 'Kuku'), make('div.ap.apw', {ariaHidden: true}, ...APPS.map(([e, bg, n]) => make('div', {}, make('i', {style: 'background:' + bg}, e), make('small', {}, n)))));
+  let box = null, top = null, dock = null, nth = 0, inside = false, t = 0; const ok = () => c.ok && root.isConnected;
+  const dot = () => { clearTimeout(t); isl.className = 'isl odot'; isl.replaceChildren(); pop(); }, bar = (who, text) => { clearTimeout(t); isl.className = 'isl oline'; isl.replaceChildren(ava(who), make('b', {}, text)); pop(); };
+  const head = (who, text) => top.replaceChildren(ava(who), make('div', {}, make('small', {}, NM[who] + ' · Kuku'), make('b', {}, text)));
   const u = {root, ok, form,
-    async open(who, text, ...kids) { top = make('div.orow', {}); dock = make('div.odk', {}); u.says(who, text, true);
-      if (form === 'lock') { if (box) box.remove(); box = make('div.ocard', {}, top, ...kids, dock); body.append(box); box.animate([{transform: 'translateY(60px)', opacity: 0}, {transform: 'none', opacity: 1}], 320); snd.pop(); vib(20); return; }
-      snd.pop(); vib(20); isl.className = 'isl oline'; isl.replaceChildren(ava(who), make('b', {}, text)); isl.setAttribute('role', 'button'); isl.tabIndex = 0; isl.setAttribute('aria-label', `${NM[who]}: ${text}. Tap to open`); pop(); setTimeout(() => ok() && isl.classList.contains('oline') && c.finger(isl, 'tap'), 700);
+    async open(who, text, ...kids) { top = make('div.orow', {}); dock = make('div.odk', {}); head(who, text); nth++; snd.pop(); vib(20);
+      if (wide) { wide.replaceChildren(top, ...kids, dock); wide.animate([{transform: 'scale(.96)'}, {transform: 'scale(1.015)'}, {transform: 'none'}], {duration: 300, easing: 'ease-out'}); return; }
+      if (box) { box.remove(); box = null; } inside = nth % 2 === 0;
+      if (!inside) { dot(); box = make('div.ocard', {}, top, ...kids, dock); body.append(box); box.animate([{transform: 'translateY(60px)', opacity: 0}, {transform: 'none', opacity: 1}], 320); return; }
+      bar(who, text); isl.setAttribute('role', 'button'); isl.tabIndex = 0; isl.setAttribute('aria-label', `${NM[who]}: ${text}. Tap to open`); setTimeout(() => ok() && isl.classList.contains('oline') && c.finger(isl, 'tap'), 700);
       await new Promise(r => { const f = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; isl.removeEventListener('click', f); isl.removeEventListener('keydown', f); r(); }; isl.addEventListener('click', f); isl.addEventListener('keydown', f); }); c.unfinger(); isl.removeAttribute('role'); isl.removeAttribute('tabindex'); isl.removeAttribute('aria-label'); snd.tick(); isl.className = 'isl oopen'; isl.replaceChildren(top, ...kids, dock); pop(); },
-    says(who, text, quiet) { top.replaceChildren(ava(who), make('div', {}, make('small', {}, NM[who] + ' · Kuku'), make('b', {}, text))); if (!quiet) { snd.pop(); vib(12); top.animate([{transform: 'translateY(8px)', opacity: .2}, {transform: 'none', opacity: 1}], 240); } },
-    line(t) { dock.replaceChildren(make('div.oword', {}, t)); },
+    ask(who, text) { head(who, text); snd.pop(); vib(12); if (lock && !inside) dot(); top.animate([{transform: 'translateY(8px)', opacity: .2}, {transform: 'none', opacity: 1}], 240); },
+    says(who, text) { if (!lock || inside) return u.ask(who, text); bar(who, text); snd.pop(); vib(12); t = setTimeout(() => ok() && !inside && dot(), 3200); },
+    line(x) { dock.replaceChildren(make('div.oword', {}, x)); },
     keys(list, o = {}) { return new Promise(r => { const row = make(o.pics ? 'div.opx' : o.tall ? 'div.otall' : 'div.okeys', {}, ...list.map(([k, face, label]) => key(face, label || (typeof face === 'string' ? face : k), () => { if (row.dataset.off) return; row.dataset.off = 1; c.unfinger(); snd.tick(); r(k); }))); dock.replaceChildren(...[o.hint ? make('div.oword', {}, o.hint) : null, row, o.more || null].filter(Boolean)); if (o.also) o.also(k => { if (!row.dataset.off) { row.dataset.off = 1; c.unfinger(); r(k); } }); setTimeout(() => ok() && row.isConnected && !row.dataset.off && c.finger(row.children[o.at || 0], 'tap'), 600); }); },
-    put(...l) { dock.replaceChildren(...l); }, async shut() { if (form === 'island') { isl.className = 'isl odot'; isl.replaceChildren(); pop(); } else if (box) { await box.animate([{opacity: 1}, {opacity: 0, transform: 'translateY(-30px) scale(.9)'}], 240).finished.catch(() => {}); box.remove(); box = null; } }};
+    put(...l) { dock.replaceChildren(...l); },
+    async shut() { if (wide) return; dot(); inside = false; if (box) { const b = box; box = null; b.animate([{opacity: 1}, {opacity: 0, transform: 'translateY(-30px) scale(.9)'}], {duration: 240, fill: 'forwards'}); await new Promise(r => setTimeout(r, 230)); b.remove(); } }};
   return u; }
 /* the pieces: a face that changes, a photo you can ruin, a sheet of paper that draws */
-const facePic = src => make('img.obig', {src, alt: ''}), swap = (i, src, up) => { i.src = src; i.animate([{transform: up ? 'translateY(-12px) scale(1.18)' : 'rotate(-14deg) scale(.88)'}, {transform: 'none'}], 200); };
+/* your own photo is a square one, so it goes in the same round sticker as in the chat. Joy's pictures are cut out already */
+const dress = (i, src) => { i.src = src; i.classList.toggle('cam', !/photos\/you-/.test(src)); return i; }, facePic = src => dress(make('img.obig', {alt: ''}), src), swap = (i, src, up) => { dress(i, src); i.animate([{transform: up ? 'translateY(-12px) scale(1.18)' : 'rotate(-14deg) scale(.88)'}, {transform: 'none'}], 200); };
 const sheet = (c, get) => { const cv = Doodle.canvas(), el = make('div.opap', {}, cv); c.raf(dt => { const s = get(); if (s && el.isConnected) Doodle.paint(cv, s, dt, 1.1); }); return el; };
 const scratchy = () => { for (let i = 0; i < 5; i++) beep(1400 + i % 2 * 480, 880, .05, .04, 'sawtooth', i * .085); };
 
+const form = u => u.form === 'lock';
 const ROUND = {
   async pressure(c, u) { const Q = [['theo', 'hotpot on saturday?', ['ok nice', 'LOUD. booking it', 'calm down. booking it'], ['ok, sunday?', 'rude', 'i felt that'], ['mia', 'i’m already outside']], ['theo', 'should i text my ex', ['typing it now', 'sending it', 'sent. oh no'], ['ok ok', 'phone down', 'i gave my phone to my mum'], ['mia', 'i have his phone']]];
     for (const [who, say, re, nre, more] of Q) { const f = facePic(me('yes', 0)), word = make('div.oword', {}, 'More taps, more yes'); f.style.visibility = 'hidden'; await u.open(who, say, f, word); if (!u.ok()) return;
@@ -88,7 +97,7 @@ const ROUND = {
       {ask: 'cinema or picnic?', hint: 'Tilt it, or tap one', move: 'tilt', o: [['cinema', '🍿', 'Cinema'], ['picnic', '🧺', 'Picnic']], re: {cinema: 'cinema it is', picnic: 'picnic. you bring the snacks'}},
       {ask: 'ok i am bored now', hint: 'Shake it, or tap one', move: 'shake', o: [['🤡', '🤡'], ['🫠', '🫠'], ['🦆', '🦆'], ['💅', '💅']], re: {'🤡': 'that’s my boss', '🫠': 'same', '🦆': 'what does it MEAN', '💅': 'ok queen'}},
       {ask: 'one more episode?', hint: 'Face down, or tap', move: 'down', o: [['🌙', '🌙 Good night', 'Good night']], re: {'🌙': 'wow. ok. good night'}}];
-    let first = true; for (const q of ASK) { show.replaceChildren(); if (first) await u.open('theo', q.ask, show); else u.says('theo', q.ask); first = false; if (!u.ok()) return; let off = () => {};
+    let first = true; for (const q of ASK) { show.replaceChildren(); if (first || (form(u) && q === ASK[2])) await u.open('theo', q.ask, show); else u.ask('theo', q.ask); first = false; if (!u.ok()) return; let off = () => {};
       const real = Motion.can && !Motion.on ? make('button.oreal', {type: 'button', onclick: async e => { const b = e.currentTarget; b.textContent = 'Asking your phone…'; const r = await Motion.start(); r === 'ok' ? b.remove() : b.textContent = Motion.why(r); }}, 'Use my real phone') : null;
       const got = await u.keys(q.o, {pics: q.pics, hint: Motion.on ? q.hint : 'One tap. That’s the whole answer', more: real, also: f => { off = Motion.hear((type, x) => { if (Motion.on && type === q.move) f(type === 'tilt' ? x === 'left' ? 'cinema' : 'picnic' : q.o[0][0]); }); }}); off(); if (!u.ok()) return;
       show.replaceChildren(q.pics || q.move === 'tilt' ? pic(got) : make('span', {}, got)); snd.yes(); vib(30); u.line('Sent'); await c.wait(700); if (!u.ok()) return; u.says('theo', q.re[got]); await c.wait(1700); if (!u.ok()) return; } },
@@ -120,7 +129,7 @@ const ROUND = {
       tear(a) { x.globalCompositeOperation = 'destination-out'; x.beginPath(); for (let i = 0; i <= 20; i++) x.lineTo(a + Math.sin(i * 2.3) * 10 - 9, i * 20); for (let i = 20; i >= 0; i--) x.lineTo(a + Math.sin(i * 2.3 + .7) * 11 + 11, i * 20); x.fill(); beep(1500, 160, .28, .2, 'sawtooth'); beep(700, 200, .2, .14, 'sawtooth', .06); },
       spill(a, b) { x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(92,52,22,.78)'; for (let i = 0; i < 16; i++) { x.beginPath(); x.arc(a + Math.sin(i * 2.4) * (12 + i * 6), b + Math.cos(i * 1.7) * (10 + i * 4), 20 + (i * 7) % 28, 0, 7); x.fill(); } [0, .08, .15].forEach(d => beep(420, 180, .09, .14, 'sine', d)); },
       punch(a, b) { x.globalCompositeOperation = 'destination-out'; x.beginPath(); for (let i = 0; i < 14; i++) { const r = i % 2 ? 26 : 62; x.lineTo(a + Math.cos(i * .45) * r, b + Math.sin(i * .45) * r); } x.fill(); x.lineWidth = 4; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(a, b); let q = a, w = b; for (let j = 0; j < 4; j++) { q += Math.cos(i * .7) * 48 + Math.sin(i * 5 + j) * 14; w += Math.sin(i * .7) * 48 + Math.cos(i * 3 + j) * 14; x.lineTo(q, w); } x.stroke(); } snd.hit(); beep(3200, 1200, .12, .1, 'triangle'); }};
-    let left = KIND, first = true; while (left.length && u.ok()) { fresh(); if (first) await u.open('mia', 'look what you missed', p); else u.says('mia', ['ok. new copy. be NICE', 'fine. do your worst', 'last one. please'][3 - left.length]); first = false; if (!u.ok()) return;
+    let left = KIND, first = true; while (left.length && u.ok()) { fresh(); const say = first ? 'look what you missed' : ['ok. new copy. be NICE', 'fine. do your worst', 'last one. please'][3 - left.length]; if (first || (form(u) && left.length === 3)) await u.open('mia', say, p); else u.ask('mia', say); first = false; if (!u.ok()) return;
       kind = await u.keys([...left, ...(left.length < 4 ? [['stop', '🙏', 'Say sorry']] : [])], {hint: 'Pick a prank'}); if (!u.ok()) return; if (kind === 'stop') { u.says('mia', 'too late. you owe me a dessert'); await c.wait(1700); return; } left = left.filter(k => k[0] !== kind); n = 0; u.line('Tap her photo'); setTimeout(() => u.ok() && !n && c.finger(p, 'tap'), 400);
       await new Promise(r => { hit = (a, b) => { if (n > 2) return; c.unfinger(); ruin[kind](a, b); vib([25, 40, 45]); p.animate([{rotate: '-2deg', scale: .97}, {rotate: '1.4deg'}, {rotate: '0deg'}], 200); u.says('mia', SAY[kind][n]); n++; u.line(n < 3 ? 'Again' : 'She can’t look away'); if (n > 2) setTimeout(r, 1300); }; }); hit = () => {}; }
     if (u.ok()) { u.says('mia', 'you owe me a dessert. and a phone'); await c.wait(1700); } }};
@@ -130,9 +139,10 @@ async function catchVoice(c, on, stopKey) { let t = '', tape = null, quiet = 0; 
   return new Promise(async r => { let over = false; const end = async why => { if (over) return; over = true; clearTimeout(quiet); await Group.hush(); const src = tape ? await tape.stop() : ''; if (!t && tape) Rec.mode = Math.min(2, Rec.mode + 1); r({t, src, why: typeof why === 'string' ? why : 'Didn’t catch that. Tap and say it again'}); };
     stopKey(() => end()); try { if (Rec.mode === 0) await roll(); quiet = setTimeout(end, 12000); await Group.listen(x => { x = x.trim(); if (over || !x || x === t) return; t = x; on(t); clearTimeout(quiet); quiet = setTimeout(end, 2200); }); if (Rec.mode === 1) await roll(); } catch (x) { end(Ear.why(x)); } }); }
 
-window.FORMS = [['chat', 'Chat'], ['lock', 'Lock screen'], ['island', 'Island']];
+window.FORMS = [['chat', 'Chat'], ['lock', 'Lock screen'], ['widget', 'Widget']];
 window.hasForm = k => !!ROUND[k];
 window.playForm = async (c, k, form) => { c.dock.replaceChildren(c.hintEl); const u = shell(c, form); await c.wait(500); if (!u.ok()) return;
-  for (;;) { await ROUND[k](c, u); if (!u.ok()) return; await u.shut(); if (!u.ok()) return; snd.win(); c.unfinger();
-    const again = await new Promise(r => { const e = make('div.oend', {style: 'bottom:18px'}, make('b', {}, 'You never opened the app'), make('div.rw', {}, ...[make('button.yb', {onclick: () => { e.remove(); r(!c.tour); }}, c.tour ? 'Next' : 'Play again'), c.tour ? make('button.gb', {style: 'height:58px', onclick: () => { e.remove(); r(true); }}, 'Play again') : null].filter(Boolean))); u.root.append(e); }); if (!again) { u.root.remove(); return c.tour(); } await c.wait(300); } };
+  for (;;) { await ROUND[k](c, u); if (!u.ok()) return; await u.shut(); if (!u.ok()) return; snd.win(); c.unfinger(); const nx = c.tour ? null : c.did(true);
+    /* one way done, on to the next one. After all three, on to the next play */
+    const again = await new Promise(r => { const e = make('div.oend', {style: 'bottom:18px'}, make('b', {}, nx && nx.all ? 'All three ways, done' : 'You never opened the app'), make('div.rw', {}, make('button.yb', {onclick: () => { e.remove(); if (nx) nx.go(); else r(false); }}, nx ? nx.t : 'Next'), make('button.gb', {style: 'height:58px', onclick: () => { e.remove(); r(true); }}, 'Play again'))); u.root.append(e); }); if (!again) { u.root.remove(); return c.tour(); } await c.wait(300); } };
 }

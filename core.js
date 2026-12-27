@@ -40,6 +40,8 @@ class Stage {
   wait(ms) { return new Promise(r => setTimeout(() => this.ok && r(), ms)); }
   raf(fn) { let last = performance.now(); const f = t => { if (!this.ok) return; const dt = Math.min(.04, (t - last) / 1000); last = t; if (fn(dt, t / 1000) !== false) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   hint(t) { if (!this.hintEl.isConnected) this.dock.prepend(this.hintEl); this.hintEl.textContent = t; }
+  /* one round is over. The front of the app decides what to point at next */
+  did() {}
   down() { this.th.scrollTo({top: this.th.scrollHeight, behavior: 'smooth'}); }
   put(from, what, quiet) { const same = this.last === from; this.last = from; const c = make('div.c', {}, typeof what === 'string' ? make('div.bub', {}, what) : what), m = make('div.m' + (from === 'you' ? '.me' : '') + (same ? '.same' : ''), {}, this.group ? make('div.n', {}, NAMES[from]) : make('div'), ava(from), c); this.th.append(m); if (!quiet) { snd.pop(); this.down(); setTimeout(() => this.ok && this.down(), 80); } return m; }
   note(t) { this.last = null; this.th.append(make('div.note', {}, t)); this.down(); }

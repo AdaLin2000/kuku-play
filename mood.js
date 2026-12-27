@@ -22,7 +22,7 @@ async go(c) {
     if (!has && !seen && !window.TOURING) await filmFaces(c, {intro: true}); seen = true;
     const k = await swing(c, q); c.dock.replaceChildren(); await c.wait(800); await c.say('theo', q.re[k]); await c.wait(500); if (c.grp) await all(c, k);
     if (i === 1 && k < 3) { const p = ph(['raccoon', 'scream', 'shock'][k], null, 200); p.append(make('div', {style: CAP + 'font-size:20px'}, ['day 5', 'fine. all fine', 'he said MY name'][k])); c.put('theo', p); await c.say('theo', 'this is me'); }
-    if (c.tour) return c.tour(); if (c.next) return c.next(); await c.wait(900);
+    if (c.tour) return c.tour(); if (c.next) return c.next(); c.did(); await c.wait(900);
   }
 }};
 

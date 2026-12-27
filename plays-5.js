@@ -45,7 +45,7 @@ async go(c) {
   for (;;) {
     for (const d of list) { await c.wait(350); await one(d); await c.wait(1100); }
     if (c.tour) return c.tour();
-    if (c.next) { mini.remove(); c.hint(''); return c.next(); }
+    if (c.next) { mini.remove(); c.hint(''); return c.next(); } c.did();
     await new Promise(r => { c.dock.replaceChildren(make('button.yb', {onclick: r}, 'Go again')); }); c.last = null;
   }
   async function one(d) {

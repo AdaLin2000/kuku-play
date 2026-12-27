@@ -21,10 +21,12 @@ const onward = () => { past = [...$('scr').querySelectorAll('.th>*')].slice(-16)
 const BOTH = {pressure: ['theo', 'Max and Mia keep texting.'], mood: ['theo', 'Friday, 5:58pm. How is everybody?'], onekey: ['theo', 'One hand free. Two friends asking.'], puzzle: ['mia', 'Three days, three people. One picture.'], punch: ['mia', 'Mia went for dessert. Without you AND Max.']}; let grp = false, same = false;
 const at = i => { step = i; try { sessionStorage.setItem(KEEP, i); } catch (e) {} };
 let cur = null, form = 'chat';
-/* where you play it: in the chat, on the lock screen, or in the Dynamic Island */
+/* where you play it: in the chat, on the lock screen (with the Dynamic Island), or in a widget. Every one you finish gets a
+   tick, and the next one lights up */
+const PLAYED = {}, TRY = {chat: 'Now in the chat', lock: 'Now on your lock screen', widget: 'Now in a widget'};
 const fbar = make('nav.fbr', {ariaLabel: 'Where you play it'}); $('play').querySelector('.in').before(fbar);
 const show = v => { document.body.classList.toggle('dark', v !== 'home'); for (const i of ['home', 'play', 'group']) $(i).hidden = i !== v; };
-function open(k) {
+function open(k) { document.querySelectorAll('.fcall').forEach(e => e.remove());
   cur = k; const tour = k === 'evening'; if (tour) k = TOUR[step]; const old = tour && trio ? past : []; past = []; window.TOURING = (tour && step > 0) || same; same = false; TURN++; Group.stop(); document.querySelectorAll('body>.pc,body>.cutg,#play .her').forEach(e => e.remove());
   $('play').classList.remove('two', 'peek'); document.body.classList.add('dark'); $('pn').classList.toggle('go', tour); $('scr').style.cssText = ''; try { speechSynthesis.cancel(); } catch (e) {}
   if (k === 'together') { show('group'); Group.start('all'); return; }
@@ -36,6 +38,12 @@ function open(k) {
       st.note('One evening. Six ways to answer'); await st.say(all ? 'theo' : 'mia', 'best chat of my day'); at(0); st.dock.replaceChildren(st.hintEl, make('div.rw', {}, make('button.yb', {onclick: () => open('evening')}, 'Play again'), make('button.gb', {style: 'height:58px', onclick: () => go('all')}, 'See them all'))); st.hint('Go deeper into any of them'); }; }
   if (G) { const h = $('scr').firstChild; h.style.flexWrap = 'wrap'; h.append(make('nav.tabs.duo', {ariaLabel: 'Who you play with'}, ...[[NAMES[G[0]], false], ['Group', true]].map(([n, v]) => make('button', {ariaPressed: String(v === all), onclick: () => { if (v === all) return; if (tour) trio = v; else grp = v; same = true; snd.tick(); open(cur); }}, n)))); } if (!tour && WAYS.some(w => w[0] === k)) { const h = $('scr').firstChild; h.style.flexWrap = 'wrap'; h.append(make('nav.tabs', {ariaLabel: 'Ways to play'}, ...WAYS.map(([w, n]) => make('button', {onclick: () => go(w), ariaPressed: String(w === k)}, n)))); }
   const can = hasForm(k) && !p.lone; fbar.hidden = !can; if (can) fbar.replaceChildren(...FORMS.map(([f, n]) => make('button', {ariaPressed: String(f === form), onclick: () => { if (f === form) return; form = f; same = true; snd.tick(); open(cur); }}, n)));
+  const seen = PLAYED[k] = PLAYED[k] || new Set(), left = () => FORMS.map(f => f[0]).filter(f => !seen.has(f)), tabs = () => FORMS.forEach(([f, n], i) => { const b = fbar.children[i]; b.classList.toggle('dn', seen.has(f)); b.ariaLabel = n + (seen.has(f) ? ', played' : ''); }); if (can) tabs();
+  const NEXT = () => { const w = WAYS.findIndex(x => x[0] === k); if (w >= 0 && w < 2) return WAYS[w + 1][0]; const i = ORDER.indexOf(WAYS.some(w => w[0] === k) ? 'voice' : k); return i >= 0 && ORDER[i + 1] !== 'outside' && NAME[ORDER[i + 1]] ? ORDER[i + 1] : ''; };
+  /* quiet: the end card has its own button, so nothing pops up. In the chat a small label points at the tab */
+  if (can && !tour) st.did = quiet => { if (!st.ok) return; const fresh = !seen.has(form); seen.add(form); tabs(); const f = left()[0], b = fbar.children[FORMS.findIndex(x => x[0] === f)];
+    if (!f) { const n = NEXT(); return {all: true, t: n ? 'Next: ' + (WAYS.some(x => x[0] === n) && n !== 'voice' ? WAYS.find(x => x[0] === n)[1] : NAME[n]) : 'See them all', go: () => { form = 'chat'; go(n || 'all'); }}; } if (!quiet && fresh) { [...fbar.children].forEach(x => x.classList.toggle('nx', x === b)); const r = b.getBoundingClientRect(), t = make('button.fcall', {onclick: () => b.click()}, TRY[f]); document.body.append(t); const w = t.offsetWidth; t.style.top = r.bottom + 12 + 'px'; const L = clamp(r.left + r.width / 2 - w / 2, 10, innerWidth - w - 10); t.style.left = L + 'px'; t.style.setProperty('--at', r.left + r.width / 2 - L + 'px'); setTimeout(() => t.remove(), 9000); }
+    return {t: TRY[f], go: () => b.click()}; };
   can && form !== 'chat' ? playForm(st, k, form) : p.go(st);
 }
 function go(k) { if (location.hash.slice(1) === k) open(k); else location.hash = k; }

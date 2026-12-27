@@ -36,7 +36,7 @@ window.punchIt = async (c, k) => {
     H.say(['ow', 'HEY', 'stop it', 'STOP IT', 'my floor'][Math.min(4, hits - 1)]); c.hint(all ? 'All of it is on the floor' : hits < 3 ? 'Again' : H.where); clearTimeout(t); t = setTimeout(() => c.ok && clean(), all ? 1100 : 1700); });
   /* how badly it is broken decides what mends it: a crack takes the truth, half a photo takes proof, and a floor full of
      pieces takes two people. Whatever she gave stays in the cracks */
-  async function clean() { busy = true; said++; await k.peek(); const gone = P.filter(p => p.gone), level = !P.some(p => !p.gone) ? 2 : hits > 2 ? 1 : 0;
+  async function clean() { busy = true; said++; const gone = P.filter(p => p.gone), level = !P.some(p => !p.gone) ? 2 : hits > 2 ? 1 : 0;
     await c.say('mia', ['you CRACKED it', 'half of it is on my FLOOR', 'it’s ALL on my floor'][level]); big.scrollIntoView({block: 'center', behavior: 'smooth'}); c.hint(''); keep = null;
     const put = p => Promise.all([p.a && FA.back(p.a, big), p.b && FB.back(p.b, sm)]).then(() => { p.gone = false; p.x *= .3; p.y *= .3; p.r = (Math.random() - .5) * .12; draw(); snd.tick(); });
     if (level < 2) {
