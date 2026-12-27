@@ -46,7 +46,7 @@ window.sayLine = (c, o = {}) => { const list = o.list || READY; return new Promi
     form.addEventListener('submit', async e => { e.preventDefault(); const t = inp.value.trim(); if (!t || l) return; inp.value = ''; inp.blur(); paint(); sc.lang = tongue(); const me = ++turn; for (const w of /[\u3400-\u9fff]/.test(t) ? [t] : t.split(/\s+/)) { if (me !== turn) return; word(w, Doodle.hear(sc, w)); await c.wait(190); } await c.wait(350); if (me === turn) own(t); });
   }); };
 
-PLAYS.voice = {t: 'Voice notes', s: 'your friends actually open.', emo: '🎙️', bg: '#FFDE3B', with: ['mia'], scene: 'Takeout in both hands. The cat did something. Mia is in a meeting.', steps: ['Tap and say it. It draws itself', 'Mia can’t listen, but she can look and guess', 'She answers now and plays it later'],
+PLAYS.voice = {t: 'Voice notes', s: 'your friends actually open.', emo: '🎙️', bg: '#FF9ADF', with: ['mia'], scene: 'Takeout in both hands. The cat did something. Mia is in a meeting.', steps: ['Tap and say it. It draws itself', 'Mia can’t listen, but she can look and guess', 'She answers now and plays it later'],
 async go(c) {
   const head = c.scr.firstChild, tag = make('em', {}, 'Your phone'); head.append(tag); if (!c.grp) head.querySelector('small').textContent = 'in a meeting'; let first = true;
   /* the same thread seen from either phone */

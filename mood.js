@@ -12,7 +12,7 @@ const own = k => FACEPIC ? FACEPIC : k === 3 ? null : k > 3 ? FACES.yes[k - 4] :
 const CAP = 'position:absolute;left:8px;right:8px;bottom:14px;font-weight:900;line-height:1.05;color:#fff;-webkit-text-stroke:7px #241961;paint-order:stroke fill;text-align:center;pointer-events:none;';
 const film = c => filmFaces(c);
 
-PLAYS.mood = {t: 'Shake it or nod it.', s: 'Harder means more.', emo: '🫨', bg: '#FFDE3B', with: ['theo'], face: 'dying', scene: 'Friday, 5:58pm. Max has news. How do you feel?', steps: ['Film your own faces first, good and bad', 'Shake side to side: it gets worse', 'Nod up and down: it gets better'],
+PLAYS.mood = {t: 'Shake it or nod it.', s: 'Harder means more.', emo: '🫨', bg: '#88E1FF', with: ['theo'], face: 'dying', scene: 'Friday, 5:58pm. Max has news. How do you feel?', steps: ['Film your own faces first, good and bad', 'Shake side to side: it gets worse', 'Nod up and down: it gets better'],
 async go(c) {
   await c.wait(c.next ? 300 : 50); let i = 0, seen = false;
   if (cameBack() === 'mood' && !c.next) await film(c);

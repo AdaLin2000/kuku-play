@@ -22,9 +22,9 @@ const JOBS = [
   {chip: 'Mia is late', from: 'theo', ask: 'mia is 12 minutes late. i am so bored', tag: 'First round of drinks', late: true, me: [['mia', 'hi sorry. why is Joy paying'], ['theo', 'long story']], them: n => [['mia', n === 'Mia' ? 'i JUST got here' : `hi sorry. why is ${n} paying`], ['theo', n === 'Mia' ? 'welcome. two lemonades please' : 'long story']]}];
 let nextJob = 0;
 
-PLAYS.catch = {t: 'Drop it? You do it.', s: 'For the job nobody wants.', emo: '🎈', bg: '#FFDE3B', with: ['theo', 'mia'], ph: 'party', group: true, room: 'the group', scene: 'Five people. One question. No answer.', steps: ['Nobody answers? Put it in the air', 'Hit it to a friend. It gets faster', 'Whoever drops it does it'],
+PLAYS.catch = {t: 'Drop it? You do it.', s: 'For the job nobody wants.', emo: '🎈', bg: '#FF9ADF', with: ['theo', 'mia'], ph: 'party', group: true, room: 'the group', scene: 'Five people. One question. No answer.', steps: ['Nobody answers? Put it in the air', 'Hit it to a friend. It gets faster', 'Whoever drops it does it'],
 async go(c) {
-  for (;;) { let J = JOBS[nextJob++ % JOBS.length]; await c.say(J.from, J.ask); await c.wait(500); if (!c.ok) return; c.note(J.late ? 'Four of you are here already' : 'Seen by everyone. Nobody answers');
+  for (;;) { let J = c.tour ? JOBS[0] : JOBS[nextJob++ % JOBS.length]; await c.say(J.from, J.ask); await c.wait(500); if (!c.ok) return; c.note(J.late ? 'Four of you are here already' : 'Seen by everyone. Nobody answers');
     const pick = await new Promise(r => { const inp = make('input', {type: 'text', maxLength: 32, placeholder: 'Or your own: who feeds the cat?', ariaLabel: 'Your own job', enterKeyHint: 'send'}), form = make('form.gf', {}, inp, make('button', {ariaLabel: 'Put it in the air'}, '↑')), chips = make('div.ch', {style: 'width:calc(100% + 28px);margin:0 -14px;flex:none'}, ...JOBS.filter(q => q !== J).map(q => make('button', {onclick: () => r(q)}, q.chip)), make('button', {onclick: () => r('fun')}, 'Just for fun'));
       form.addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return inp.focus(); inp.blur(); r({own: true, tag: v, me: [['mia', 'thank you. truly'], ['theo', 'could have been me']], them: n => [['theo', n === 'Max' ? 'i want a rematch' : `${n}. no take backs`], ['mia', 'fair is fair']]}); });
       c.dock.replaceChildren(c.hintEl, make('button.yb', {onclick: () => r(J)}, 'Put it in the air'), chips, form); c.hint('Whoever drops it does it'); });
@@ -34,9 +34,9 @@ async go(c) {
         c.last = null; c.put('you', make('div.ct-r', {}, make('small', {}, pick.tag), make('div', {}, pic(w, 54), make('b', {}, w === 'you' ? 'You do it' : NM(w) + ' does it')), make('small', {}, `Dropped after ${n} hits`)), true); c.down(); await c.wait(600);
         if (w === 'you' && pick.answer) { const a = await new Promise(r => { c.dock.replaceChildren(c.hintEl, make('div.rw', {}, ...pick.answer.map(t => make('button.gb', {style: 'height:52px', onclick: () => r(t)}, t)))); c.hint('You dropped it. You answer'); }); c.dock.replaceChildren(); c.put('you', a); await c.wait(300); }
         for (const [p, t] of w === 'you' ? pick.me : pick.them(NM(w))) await c.say(p, t); if (!c.ok) return;
-        again = await new Promise(r => { c.dock.replaceChildren(c.hintEl, make('div.rw', {}, make('button.yb', {onclick: () => r(false)}, 'Next one'), make('button.gb', {style: 'height:58px', onclick: () => r(true)}, 'Rematch'))); c.hint(w === 'you' ? 'Not fair? Play for it again' : 'Settled. Nobody had to nag'); }); c.dock.replaceChildren(); }
-      continue; }
-    c.hint('One hit each. That was a conversation'); await new Promise(r => { c.dock.replaceChildren(c.hintEl, make('button.yb', {onclick: r}, 'Next one')); }); c.dock.replaceChildren(); }
+        again = await new Promise(r => { c.dock.replaceChildren(c.hintEl, make('div.rw', {}, make('button.yb', {onclick: () => r(false)}, c.tour ? 'I’m done' : 'Next one'), make('button.gb', {style: 'height:58px', onclick: () => r(true)}, 'Rematch'))); c.hint(w === 'you' ? 'Not fair? Play for it again' : 'Settled. Nobody had to nag'); }); c.dock.replaceChildren(); }
+      if (c.tour) return c.tour(); continue; }
+    c.hint('One hit each. That was a conversation'); await new Promise(r => { c.dock.replaceChildren(c.hintEl, make('button.yb', {onclick: r}, c.tour ? 'I’m done' : 'Next one')); }); c.dock.replaceChildren(); if (c.tour) return c.tour(); }
 }};
 
 async function game(c, R) {
