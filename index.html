@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* one link for everybody: when there is a newer version, the page fetches it and opens it by itself. release.sh writes the number */
-(() => { const V = '20261228022248'; if (V === 'dev') return;
+(() => { const V = '20261228022533'; if (V === 'dev') return;
   const look = async () => { try { const t = (await (await fetch('version.txt?' + Date.now(), {cache: 'no-store'})).text()).trim(); if (!/^\d+$/.test(t) || t === V || sessionStorage.getItem('kuku-v') === t) return; const page = await (await fetch(location.pathname + location.search, {cache: 'reload'})).text(); if (!page.includes("V = '" + t + "'")) return; sessionStorage.setItem('kuku-v', t); location.reload(); } catch (e) {} };
   look(); document.addEventListener('visibilitychange', () => { if (!document.hidden && /^#?(all)?$/.test(location.hash)) look(); }); })();
 </script>
@@ -368,6 +368,8 @@ body{--veil:36,25,97;--dock:#3A2CAB;--sub:#CFC8FF}body.dark{--veil:0,0,0;--dock:
 .pmb i:not(.yes):not(.no){background:linear-gradient(90deg,rgba(255,255,255,.55) var(--f,0%),rgba(255,255,255,.16) var(--f,0%))}
 .ocard.pl1,.isl.pl1{background:#5E2446!important}.ocard.pl2,.isl.pl2{background:linear-gradient(180deg,#D92B55,#E8743A)!important}.ocard.pl1.plno,.isl.pl1.plno{background:#1F4660!important}.ocard.pl2.plno,.isl.pl2.plno{background:linear-gradient(180deg,#2F86B8,#1E5F8A)!important}
 .omv{justify-self:center;touch-action:none;cursor:grab;padding:12px 60px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.omv img{pointer-events:none}.omd{display:flex;gap:6px;justify-content:center}.omd i{width:26px;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}.omd .on{background:#fff}.omd .up{background:#FF9ADF}.omd .dn{background:#88E1FF}.fm .okey.omsend{background:var(--y)!important;color:var(--navy)!important}
+.fm .ocard .opap.big,.fm .oopen .opap.big{width:min(236px,72%)}
+.ph:has(>.srf.out)>.lay{z-index:12}.ocard .okey,.isl .okey{color:#fff!important}.fm .okey[aria-label=Next],.fm .okey[aria-label=Truth],.fm .okey[aria-label=Dare]{background:var(--y)!important;color:var(--navy)!important}
 </style>
 </head>
 <body>
@@ -381,40 +383,40 @@ body{--veil:36,25,97;--dock:#3A2CAB;--sub:#CFC8FF}body.dark{--veil:0,0,0;--dock:
 <section class="ph theo" id="p-theo" aria-label="Max's phone" data-off><header><span class="faces" id="f-theo"></span><div><b>us three</b><small id="s-theo">Joy, Mia</small></div><em>Max's phone</em></header><div class="th" id="t-theo" role="log"></div>
  <div class="cp"><form class="ln" id="fm2"><input id="tx2" autocomplete="off" placeholder="say something as Max"><button class="key">Send</button></form><div class="hint">This phone works too. Guess for Max, or tap the drawing to punch it</div></div></section>
 </main></div>
-<script src="doodle.js?20261228022248"></script>
-<script src="draw.js?20261228022248"></script>
-<script src="book.js?20261228022248"></script>
-<script src="voice.js?20261228022248"></script>
-<script src="chat.js?20261228022248"></script>
-<script src="art.js?20261228022248"></script>
-<script src="lingo.js?20261228022248"></script>
-<script src="replies.js?20261228022248"></script>
-<script src="core.js?20261228022248"></script>
-<script src="motion.js?20261228022248"></script>
-<script src="twin.js?20261228022248"></script>
-<script src="faces.js?20261228022248"></script>
-<script src="poster.js?20261228022248"></script>
-<script src="debris.js?20261228022248"></script>
-<script src="bite.js?20261228022248"></script>
-<script src="wreck.js?20261228022248"></script>
-<script src="plays-1.js?20261228022248"></script>
-<script src="lock.js?20261228022248"></script>
-<script src="mood.js?20261228022248"></script>
-<script src="dare.js?20261228022248"></script>
-<script src="plays-2.js?20261228022248"></script>
-<script src="plays-3.js?20261228022248"></script>
-<script src="plays-4.js?20261228022248"></script>
-<script src="plays-5.js?20261228022248"></script>
-<script src="plays-6.js?20261228022248"></script>
-<script src="join.js?20261228022248"></script>
-<script src="plays-7.js?20261228022248"></script>
-<script src="plays-8.js?20261228022248"></script>
-<script src="plays-9.js?20261228022248"></script>
-<script src="trial.js?20261228022248"></script>
-<script src="day.js?20261228022248"></script>
-<script src="plays-10.js?20261228022248"></script>
-<script src="plays-11.js?20261228022248"></script>
-<script src="plays-12.js?20261228022248"></script>
-<script src="catch.js?20261228022248"></script><script src="app.js?20261228022248"></script>
+<script src="doodle.js?20261228022533"></script>
+<script src="draw.js?20261228022533"></script>
+<script src="book.js?20261228022533"></script>
+<script src="voice.js?20261228022533"></script>
+<script src="chat.js?20261228022533"></script>
+<script src="art.js?20261228022533"></script>
+<script src="lingo.js?20261228022533"></script>
+<script src="replies.js?20261228022533"></script>
+<script src="core.js?20261228022533"></script>
+<script src="motion.js?20261228022533"></script>
+<script src="twin.js?20261228022533"></script>
+<script src="faces.js?20261228022533"></script>
+<script src="poster.js?20261228022533"></script>
+<script src="debris.js?20261228022533"></script>
+<script src="bite.js?20261228022533"></script>
+<script src="wreck.js?20261228022533"></script>
+<script src="plays-1.js?20261228022533"></script>
+<script src="lock.js?20261228022533"></script>
+<script src="mood.js?20261228022533"></script>
+<script src="dare.js?20261228022533"></script>
+<script src="plays-2.js?20261228022533"></script>
+<script src="plays-3.js?20261228022533"></script>
+<script src="plays-4.js?20261228022533"></script>
+<script src="plays-5.js?20261228022533"></script>
+<script src="plays-6.js?20261228022533"></script>
+<script src="join.js?20261228022533"></script>
+<script src="plays-7.js?20261228022533"></script>
+<script src="plays-8.js?20261228022533"></script>
+<script src="plays-9.js?20261228022533"></script>
+<script src="trial.js?20261228022533"></script>
+<script src="day.js?20261228022533"></script>
+<script src="plays-10.js?20261228022533"></script>
+<script src="plays-11.js?20261228022533"></script>
+<script src="plays-12.js?20261228022533"></script>
+<script src="catch.js?20261228022533"></script><script src="app.js?20261228022533"></script>
 </body>
 </html>
