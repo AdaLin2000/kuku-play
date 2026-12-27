@@ -1,0 +1,25 @@
+/* What we said. Every line the three of you said out loud this week is already a drawing. Pick the good ones, the
+   others get a say about theirs, and it becomes one picture to share. Lines you said in the other tabs are in here too. */
+{
+const WHO = {you: 'Joy', theo: 'Theo', mia: 'Mia'}, low = t => t.replace(/[A-Z]{2,}/g, x => x.toLowerCase()), once = el => new Promise(r => el.addEventListener('click', r, {once: true}));
+const WEEK = [['Monday', 'mia', 'there was a spider in my shower', 'spider shower person crying'], ['Tuesday', 'theo', 'missed the bus. in the rain. again', 'running bus rain late again'], ['Wednesday', 'you', 'i burnt the pizza again'], ['Thursday', 'mia', 'my boss booked a meeting at 6pm friday'], ['Friday', 'theo', 'the dog ate my homework. for real', 'dog no homework laughing']];
+const QUIZ = {draw: 'spider shower person crying', opts: ['she flooded the bathroom', 'spider in the shower', 'she washed her pet'], ok: 1};
+const art = sc => { const cv = Doodle.canvas('boil'); cv.sc = sc; Doodle.paint(cv, sc, 0, 1.15); return make('div.cv', {}, cv); };
+const board = (list, title) => ({title, foot: 'Our week, by us', items: list}), page = (list, title) => paperPoster(board(list, title));
+PLAYS.week = {t: 'What we said.', s: 'Your week, in drawings.', emo: '📔', bg: '#FFDE3B', with: ['theo', 'mia'], group: true, room: 'us three', scene: 'Sunday night. Everything you three said this week is still here.', steps: ['Say one last thing', 'Pick the good ones', 'Everyone agrees, then share it as one picture'],
+async go(c) {
+  const list = [], own = SAID.slice(-2), clear = () => c.dock.replaceChildren(c.hintEl), add = (who, say, sc) => { c.last = null; list.push({who, say: low(say), sc, on: true}); c.put(who, make('div.vn.big', {style: 'background:' + TINT[who]}, art(sc), make('div.say', {style: 'padding:8px 4px 0;font-size:16px'}, '“' + low(say) + '”'))); };
+  for (const [day, who, say, draw] of WEEK) { c.note(day); const m = who === 'you' && own.length ? own.pop() : null; add(who, m ? m.say : say, m ? m.sc : Doodle.of(draw || say)); await c.wait(420); }
+  c.note('Sunday'); await c.say('theo', 'what a week'); const d = await sayLine(c, {hint: 'Your turn. Say one last thing', send: 'Add it'}); d.sc.skip(); add('you', d.say, d.sc); await c.wait(700); await c.say('mia', 'we should keep these');
+  let title = 'What a week';
+  for (;;) {
+    clear(); const mk = make('button.yb', {}, 'Make our week'); c.dock.append(mk); c.hint('Six things. All already drawn'); setTimeout(() => c.ok && mk.isConnected && c.finger(mk, 'tap'), 400); await once(mk); c.unfinger(); list.forEach(s => { s.shut = false; }); clear(); c.hint('');
+    /* pick which ones go in */
+    await new Promise(r => { const go = make('button.yb', {}), name = make('input.wkt', {value: title, maxLength: 40, ariaLabel: 'Title'}), n = () => { const k = list.filter(s => s.on).length; go.textContent = k ? `Ask the others (${k})` : 'Pick at least one'; go.disabled = !k; }; const grid = make('div.wk', {}, ...list.map(s => make('button', {ariaPressed: 'true', style: 'background:' + TINT[s.who], onclick: e => { s.on = !s.on; e.currentTarget.setAttribute('aria-pressed', s.on); snd.tick(); n(); }}, art(s.sc), make('span', {}, s.say)))); list.forEach((s, i) => grid.children[i].setAttribute('aria-pressed', s.on)); n(); const l = c.layer(name, make('div', {style: 'font-size:15px;font-weight:800;color:#CFC8FF'}, 'Tap to leave one out'), grid, go); l.style.justifyContent = 'flex-start'; l.style.gap = '10px'; go.addEventListener('click', () => { title = name.value.trim() || title; l.remove(); r(); }); });
+    await stickUp(c, board(list.filter(s => s.on), title)); const on = list.filter(s => s.on), pic = () => page(on, title), im = make('img', {src: pic().toDataURL('image/jpeg', .85), alt: 'Our week as one picture', style: 'display:block;width:190px;border-radius:18px'}); c.last = null; c.put('you', im); im.onload = () => c.down(); c.put('you', 'ok to share this?'); await c.wait(600); await c.say('theo', 'put it on my grave');
+    /* the others decide about their own words */
+    const spider = on.find(s => s.who === 'mia' && /spider/.test(s.say)), hide = spider || on.find(s => s.who === 'mia'); if (hide) { await c.say('mia', spider ? 'NOT the spider. drawing only' : 'not what i said. drawing only'); hide.shut = true; im.src = pic().toDataURL('image/jpeg', .85); im.animate([{transform: 'scale(1.05)'}, {transform: 'none'}], 260); im.scrollIntoView({block: 'center', behavior: 'smooth'}); await c.wait(700); c.note('Mia hid her words. The drawing stays'); } else await c.say('mia', 'ok fine. post it');
+    for (;;) { const s = make('button.yb', {}, 'Share our week'), a = make('button.gb', {style: 'height:58px'}, 'Change it'); clear(); c.dock.append(make('div.rw', {}, s, a)); c.hint(hide ? 'Now everyone will ask what Mia said' : 'Everyone said yes'); const w = await Promise.race([once(s).then(() => 1), once(a).then(() => 0)]); if (!w) break; if (await shareIt(c, on, {cv: pic(), file: 'kuku-our-week.png', quiz: spider ? QUIZ : null, cta: 'Make a week with my friends'})) break; }
+  }
+}};
+}
