@@ -24,7 +24,7 @@ window.herPhone = (c, scene, who = 'mia') => {
     place(w) { const old = srf; srf = w === 'chat' ? null : surface(w, news, N, TINT[who]); if (srf) her.append(srf.el); place(); if (old) old.el.remove(); },
     /* open or close her whole screen on a small display */
     open(v) { if (mq.matches || peek === v) return; flip(v); if (v) for (const t of [30, 350]) setTimeout(() => { th.scrollTop = th.scrollHeight; }, t); },
-    on() { if (!mini.isConnected) { c.scr.append(mini); if (!mq.matches) c.th.style.paddingTop = '196px'; } }, off() { mini.remove(); hold.replaceChildren(); },
+    on() { if (!mini.isConnected) { c.scr.append(mini); if (!mq.matches) c.th.classList.add('mn'); } }, off() { mini.remove(); hold.replaceChildren(); },
     /* their answer being typed, letter by letter, on their own phone */
     async type(t, ms) { for (let i = 1; i <= t.length; i++) { if (!c.ok) return; line.textContent = cap.textContent = t.slice(0, i) + '|'; await c.wait(ms / t.length); } line.textContent = 'Sent'; cap.textContent = t; }, line, mini,
     /* something of yours that she is holding */

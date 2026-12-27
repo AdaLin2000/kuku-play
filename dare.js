@@ -14,11 +14,11 @@ window.deal = async (c, H, o = {}) => {
   /* ---------- you set the price ---------- */
   const ok = await new Promise(r => {
     const seg = make('div.seg.two2', {role: 'group', ariaLabel: 'Truth or dare'}), chips = make('div.ch', {style: 'width:calc(100% + 28px);margin:0 -14px'}), inp = make('input', {type: 'text', maxLength: 90, ariaLabel: 'What Mia has to do', enterKeyHint: 'send'}), form = make('form.gf', {}, inp, make('button', {ariaLabel: 'Send it to Mia'}, '↑'));
-    const draw = () => { seg.replaceChildren(...['truth', 'dare'].map(k => make('button', {type: 'button', ariaPressed: String(k === kind), onclick: () => { kind = k; inp.value = ''; snd.tick(); draw(); }}, k === 'truth' ? 'Truth' : 'Dare'))); inp.placeholder = kind === 'truth' ? 'Write your own question' : 'Write your own dare'; chips.replaceChildren(...[...mine[kind], ...(o.list || SET[kind])].map(t => make('button', {type: 'button', onclick: () => { inp.value = t; inp.focus({preventScroll: true}); snd.tick(); c.hint('Change it if you like, then send it'); }}, t))); };
-    draw(); c.dock.replaceChildren(...[c.hintEl, o.tray, o.only ? null : seg, chips, form, o.keep ? make('button.gb', {onclick: () => r(false)}, o.keep) : null].filter(Boolean)); c.hint(o.hint || 'What must she do to get it back?');
-    form.addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return c.hint('Pick one, or write your own'); } text = v; if (!SET[kind].includes(v) && !mine[kind].includes(v)) mine[kind].unshift(v); inp.blur(); r(true); });
+    const draw = () => { seg.replaceChildren(...['truth', 'dare'].map(k => make('button', {type: 'button', ariaPressed: String(k === kind), onclick: () => { kind = k; inp.value = ''; snd.tick(); draw(); }}, k === 'truth' ? 'Truth' : 'Dare'))); inp.placeholder = kind === 'truth' ? 'Write your own question' : 'Write your own dare'; chips.replaceChildren(...[...mine[kind], ...(o.list || SET[kind])].map(t => make('button', {type: 'button', onclick: () => { inp.value = t; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', {cancelable: true})); }}, t))); };
+    draw(); c.dock.replaceChildren(...[c.hintEl, o.tray, o.only ? null : seg, chips, form, o.keep ? make('button.gb', {onclick: () => r(false)}, o.keep) : null].filter(Boolean)); c.dock.classList.add('deal'); c.hint(o.hint || 'Tap one to send it, or write your own');
+    form.addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim(); if (!v || text) { if (!v) { inp.focus(); c.hint('Pick one, or write your own'); } return; } text = v; if (!SET[kind].includes(v) && !mine[kind].includes(v)) mine[kind].unshift(v); inp.blur(); r(true); });
   });
-  if (!ok) return false;
+  c.dock.classList.remove('deal'); if (!ok) return false;
 
   for (let n = 0; ; n++) {
     /* ---------- the card, the same on both phones. On hers it can be answered ---------- */

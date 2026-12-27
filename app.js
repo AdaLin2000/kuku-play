@@ -1,13 +1,13 @@
 {
-const $ = i => document.getElementById(i), ORDER = ['pressure', 'mood', 'onekey', 'puzzle', 'voice', 'punch', 'catch', 'dupe', 'haptics', 'side', 'drop'];
-const NAME = {voice: 'Voice Polaroid', pressure: 'Pressure Camera', onekey: 'One Key', puzzle: 'Puzzle Reply', mood: 'Mood Swing', punch: 'Prank It', dupe: 'Dupe This', haptics: 'Haptics', side: 'Side Quest', catch: 'Catch', drop: 'Drop It', evening: 'One evening', relay: 'Voice Polaroid', guess: 'Voice Polaroid', week: 'Voice Polaroid'};
+const $ = i => document.getElementById(i), ORDER = ['pressure', 'mood', 'onekey', 'puzzle', 'voice', 'punch', 'outside', 'catch', 'dupe', 'haptics', 'side', 'drop'];
+const NAME = {voice: 'Voice Polaroid', pressure: 'Pressure Camera', onekey: 'One Key', puzzle: 'Puzzle Reply', mood: 'Mood Swing', punch: 'Prank It', dupe: 'Dupe This', haptics: 'Haptics', side: 'Side Quest', outside: 'Lock Screen & Widget', catch: 'Catch', drop: 'Drop It', evening: 'One evening', relay: 'Voice Polaroid', guess: 'Voice Polaroid', week: 'Voice Polaroid'};
 const LATER = 'dupe';
 /* four ways to use one thing, switched at the top of the chat */
 const WAYS = [['voice', 'Voice note', 'Send one to Mia'], ['guess', 'Draw & guess', 'Group chat game'], ['relay', 'Pass it on', 'One drawing, three people'], ['week', 'Our week', 'Everything you said, to share']];
 const tile = p => make('i', {style: 'overflow:hidden;background:' + p.bg, ariaHidden: true}, p.ph ? make('img', {src: `photos/${p.ph}.jpg`, alt: ''}) : p.face ? make('img', {src: `photos/you-${p.face}.webp`, alt: ''}) : p.emo);
 const INFO = PLAYS;
 /* the front page: a picture, a name, one short line. Everything else waits inside */
-const LINE = {voice: 'Say it. It draws itself.', pressure: 'Press what they said.', onekey: 'One hand full? Just knock.', puzzle: 'Your day, in one picture.', mood: 'Shake it or nod it.', punch: 'Ruin her photo. Then fix it.', dupe: 'Make yours worse.', haptics: 'A buzz for each answer.', side: 'Go see what Mia found.', catch: 'It is already in the air.', drop: 'Drop it into the photo.'};
+const LINE = {voice: 'Say it. It draws itself.', pressure: 'Press what they said.', onekey: 'One hand full? Just knock.', puzzle: 'Your day, in one picture.', mood: 'Shake it or nod it.', punch: 'Ruin her photo. Then fix it.', dupe: 'Make yours worse.', haptics: 'A buzz for each answer.', side: 'Go see what Mia found.', outside: 'Answer without opening it.', catch: 'Drop it and it’s your job.', drop: 'Drop it into the photo.'};
 const wideOne = (k, pic, t) => $('gr').append(make('button.big', {onclick: () => { at(0); go(k); }}, pic, make('span', {}, make('b', {}, t), make('span', {}, 'All six, in one evening'))));
 wideOne('evening', make('i', {style: 'overflow:hidden', ariaHidden: true}, make('img', {src: 'photos/pier.jpg', alt: ''})), 'Start here');
 for (const k of ORDER) { if (k === LATER) { $('gr').append(make('div.ltr', {}, make('b', {}, 'Still thinking'))); } $('gr').append(make('button', {onclick: () => go(k)}, tile(INFO[k]), make('span', {}, make('b', {}, NAME[k]), make('span', {}, LINE[k])))); }

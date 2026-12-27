@@ -60,7 +60,7 @@ async go(c) {
     const drop = v => { if (over) return; const s = v < -.45 ? 'no' : v > .45 ? 'yes' : null; if (!s) { if (side) return move(side === 'no' ? -1 : 1, true); snd.no(); jolt(track, false); return move(0, true); } move(s === 'no' ? -1 : 1, true); track.setAttribute('aria-valuenow', s === 'no' ? '-1' : '1'); if (s === side) return; side = s; n = 0; heat = 0; both.forEach(b => { b.zero(); b.pull(0); }); who.style.visibility = ''; buzz('', 0); s === 'yes' ? beep(500, 1000, .16, .16) : beep(320, 110, .2, .2, 'square'); vib(30); c.hint('Now press it. Harder means more'); setTimeout(() => c.ok && !n && !over && c.finger(big.el, 'mash'), 250); };
     let from = 0; const slide = {start: () => { if (over) return false; c.unfinger(); sliding = true; from = x; }, move: dx => move(from + dx / half()), end: () => { sliding = false; t0 = performance.now(); drop(x); }}; grab(track, slide); track.addEventListener('keydown', e => { const v = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (v) { e.preventDefault(); move(v, true); drop(v); } });
     requestAnimationFrame(() => move(0)); setTimeout(() => c.ok && !side && !over && c.finger(knob, 'shake'), 500);
-    big.el.tabIndex = 0; big.el.setAttribute('role', 'button'); big.el.setAttribute('aria-label', `${H1}: ${d.say}. Press it`); const held = new Map();
+    feel(big.el); big.el.tabIndex = 0; big.el.setAttribute('role', 'button'); big.el.setAttribute('aria-label', `${H1}: ${d.say}. Press it`); const held = new Map();
     await new Promise(done => {
       const hit = (px, py) => { const no = side === 'no', was = LEVEL(n); if (!n) { c.unfinger(); who.style.visibility = 'hidden'; c.hint('Keep going. Stop and it sends'); } n++; t0 = performance.now(); heat = Math.min(1, heat + .06); const k = LEVEL(n); both.forEach(b => b.press(px, py, n)); buzz(BZZ[side][k], k);
         /* every press is felt, and each one a little more than the last */
@@ -72,7 +72,7 @@ async go(c) {
       const spot = e => { const r = big.el.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)]; };
       big.el.style.touchAction = 'none'; big.el.addEventListener('contextmenu', e => e.preventDefault()); let sx = 0, sw = false;
       /* before there is a side you can also push the message itself to one */
-      big.el.addEventListener('pointerdown', e => { if (over) return; try { big.el.setPointerCapture(e.pointerId); } catch (z) {} if (!side) { sx = e.clientX; sw = true; c.unfinger(); return; } const p = spot(e); held.set(e.pointerId, p); next = .32; both.forEach(b => b.hold(true)); hit(...p); });
+      big.el.addEventListener('pointerdown', e => { if (over) return; try { if (e.pointerType !== 'touch') big.el.setPointerCapture(e.pointerId); } catch (z) {} if (!side) { sx = e.clientX; sw = true; c.unfinger(); return; } const p = spot(e); held.set(e.pointerId, p); next = .32; both.forEach(b => b.hold(true)); hit(...p); });
       big.el.addEventListener('pointermove', e => { if (sw) move((e.clientX - sx) / 110); });
       for (const k of ['pointerup', 'pointercancel']) big.el.addEventListener(k, e => { if (sw) { sw = false; const tap = Math.abs(x) < .06; drop(x); if (tap) c.finger(knob, 'shake'); return; } held.delete(e.pointerId); if (!held.size) both.forEach(b => b.hold(false)); });
       big.el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !over) { e.preventDefault(); if (side) hit(.3 + Math.random() * .4, .3 + Math.random() * .4); } });
