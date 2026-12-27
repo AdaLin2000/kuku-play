@@ -8,7 +8,7 @@ const WAYS = [['voice', 'Voice note', 'Send one to Mia'], ['guess', 'Draw & gues
 const tile = p => make('i', {style: 'overflow:hidden;background:' + p.bg, ariaHidden: true}, p.ph ? make('img', {src: `photos/${p.ph}.jpg`, alt: ''}) : p.face ? make('img', {src: `photos/you-${p.face}.webp`, alt: ''}) : p.emo);
 const INFO = PLAYS;
 /* the front page: a picture, a name, one short line. Everything else waits inside */
-const LINE = {voice: 'Say it. It draws itself.', pressure: 'Press what they said.', onekey: 'One hand full? Just knock.', puzzle: 'What are you up to?', mood: 'Shake it or nod it.', punch: 'Ruin her photo. Then fix it.', dupe: 'Make yours worse.', haptics: 'A buzz for each answer.', side: 'Go see what Mia found.', outside: 'Answer without opening it.', catch: 'Drop it and it’s your job.', drop: 'Drop it into the photo.'};
+const LINE = {voice: 'Say it. It draws itself.', pressure: 'Press what they said.', onekey: 'One hand full? Just knock.', puzzle: 'What are you up to?', mood: 'Shake it or nod it.', punch: 'Wreck it. She’ll owe you.', dupe: 'Make yours worse.', haptics: 'A buzz for each answer.', side: 'Go see what Mia found.', outside: 'Answer without opening it.', catch: 'Drop it and it’s your job.', drop: 'Drop it into the photo.'};
 const wideOne = (k, pic, t) => $('gr').append(make('button.big', {onclick: () => { at(0); go(k); }}, pic, make('span', {}, make('b', {}, t), make('span', {}, 'All seven, in one evening'))));
 wideOne('evening', make('i', {style: 'overflow:hidden', ariaHidden: true}, make('img', {src: 'photos/pier.jpg', alt: ''})), 'Start here');
 for (const k of ORDER) { if (k === LATER) { $('gr').append(make('div.ltr', {}, make('b', {}, 'Still thinking'))); } $('gr').append(make('button', {onclick: () => go(k)}, tile(INFO[k]), make('span', {}, make('b', {}, NAME[k]), make('span', {}, LINE[k])))); }
@@ -21,13 +21,13 @@ const onward = () => { past = [...$('scr').querySelectorAll('.th>*')].filter(e =
 /* every one of these also lives in a group chat. The switch sits at the top, like the one in Voice Polaroid */
 const BOTH = {pressure: ['theo', 'Max and Mia keep texting.'], mood: ['theo', 'Friday, 5:58pm. How is everybody?'], onekey: ['theo', 'One hand free. Two friends asking.'], puzzle: ['mia', 'Three days, three people. One picture.'], punch: ['mia', 'Mia went for dessert. Without you AND Max.']}; let grp = false, same = false;
 const at = i => { step = i; try { sessionStorage.setItem(KEEP, i); } catch (e) {} };
-let cur = null, form = 'chat';
+let cur = null, form = 'chat', sub = ''; /* sub: in Start here one step can walk on into the next game. Switching the screen stays in that game */
 /* where you play it: in the chat, on the lock screen (with the Dynamic Island), or in a widget. Every one you finish gets a
    tick, and the next one lights up */
 const PLAYED = {}, TRY = {chat: 'Now in the chat', lock: 'Now on your lock screen', widget: 'Now in a widget'};
 const fbar = make('nav.fbr', {ariaLabel: 'Where you play it'}); $('play').querySelector('.in').before(fbar);
 const show = v => { document.body.classList.toggle('dark', v !== 'home'); for (const i of ['home', 'play', 'group']) $(i).hidden = i !== v; };
-function open(k) { document.querySelectorAll('.fcall').forEach(e => e.remove());
+function open(k) { if (!same || k !== 'evening') sub = ''; document.querySelectorAll('.fcall').forEach(e => e.remove());
   cur = k; const tour = k === 'evening'; if (tour) k = TOUR[step]; const old = tour && trio ? past : []; past = []; window.TOURING = (tour && step > 0) || same; same = false; TURN++; Group.stop(); document.querySelectorAll('body>.pc,body>.cutg,#play .her').forEach(e => e.remove());
   $('play').classList.remove('two', 'peek'); document.body.classList.add('dark'); $('pn').classList.toggle('go', tour); $('scr').style.cssText = ''; try { speechSynthesis.cancel(); } catch (e) {}
   if (k === 'together') { show('group'); Group.start('all'); return; }
@@ -46,7 +46,8 @@ function open(k) { document.querySelectorAll('.fcall').forEach(e => e.remove());
   if (can && !tour) st.did = quiet => { if (!st.ok) return; const fresh = !seen.has(form); seen.add(form); tabs(); const f = left()[0], b = fbar.children[FORMS.findIndex(x => x[0] === f)];
     if (!f) { const n = NEXT(); return {all: true, t: n ? 'Next: ' + (WAYS.some(x => x[0] === n) && n !== 'voice' ? WAYS.find(x => x[0] === n)[1] : NAME[n]) : 'See them all', go: () => { form = 'chat'; go(n || 'all'); }}; } if (!quiet && fresh) { [...fbar.children].forEach(x => x.classList.toggle('nx', x === b)); const r = b.getBoundingClientRect(), t = make('button.fcall', {onclick: () => b.click()}, TRY[f]); document.body.append(t); const w = t.offsetWidth; t.style.top = r.bottom + 12 + 'px'; const L = clamp(r.left + r.width / 2 - w / 2, 10, innerWidth - w - 10); t.style.left = L + 'px'; t.style.setProperty('--at', r.left + r.width / 2 - L + 'px'); setTimeout(() => t.remove(), 9000); }
     return {t: TRY[f], go: () => b.click()}; };
-  can && form !== 'chat' ? playForm(st, k, form) : p.go(st);
+  st.now = w => { if (!tour || !st.ok) return; sub = w === k ? '' : w; $('pt').textContent = PLAYS[w].t; };
+  const run = tour && sub ? sub : k; if (run !== k) $('pt').textContent = PLAYS[run].t; can && form !== 'chat' ? playForm(st, run, form) : PLAYS[run].go(st);
 }
 function go(k) { if (location.hash.slice(1) === k) open(k); else location.hash = k; }
 addEventListener('hashchange', () => open(location.hash.slice(1)));

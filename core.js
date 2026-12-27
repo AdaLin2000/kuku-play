@@ -4,6 +4,10 @@ let AC, OUT; const awake = () => { try { if (!AC) { try { if (navigator.audioSes
 /* iPhone only lets a page make sound from a finished tap, so listen for the end of one too. "playback" plays with the ringer off */
 for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, awake, true);
 const beep = (f, g, t, v = .1, ty = 'triangle', at = 0) => { if (window.MUTE || !AC) return; const o = AC.createOscillator(), a = AC.createGain(), s = AC.currentTime + at; o.type = ty; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(g, s + t); a.gain.setValueAtTime(v, s); a.gain.exponentialRampToValueAtTime(.001, s + t); o.connect(a).connect(OUT); o.start(s); o.stop(s + t); };
+/* a burst of noise that slides from one pitch to another: rips, crunches, smashes. A phone speaker can play these */
+let NOISE = null; const noisy = (t, f, g, v = .5, at = 0) => { if (window.MUTE || !AC) return; try { if (!NOISE || NOISE.sampleRate !== AC.sampleRate) { NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const n = AC.createBufferSource(), b = AC.createBiquadFilter(), a = AC.createGain(), s = AC.currentTime + at; n.buffer = NOISE; b.type = 'bandpass'; b.Q.value = .8; b.frequency.setValueAtTime(f, s); b.frequency.exponentialRampToValueAtTime(g, s + t); a.gain.setValueAtTime(v, s); a.gain.exponentialRampToValueAtTime(.001, s + t); n.connect(b).connect(a).connect(OUT); n.start(s, Math.random() * .2, t + .02); } catch (e) {} };
+/* iPhone can come back from another app with the sound stuck. Putting it to sleep and waking it on the next tap fixes that */
+document.addEventListener('visibilitychange', () => { if (AC && document.hidden) try { AC.suspend(); } catch (e) {} });
 /* a buzz. iPhone pages have no vibrate; newer ones give a small tick when a switch flips, so flip a hidden one */
 let flick = null; const vib = p => { try { if (navigator.vibrate) { if (navigator.userActivation ? navigator.userActivation.hasBeenActive : true) navigator.vibrate(p); return; } if (!/iPhone|iPad/.test(navigator.userAgent)) return; if (!flick) { flick = document.createElement('label'); flick.style.display = 'none'; flick.innerHTML = '<input type="checkbox" switch>'; document.head.append(flick); } flick.click(); owed = performance.now(); if (Array.isArray(p) && p.length > 1) setTimeout(() => flick.click(), 90); } catch (e) {} };
 /* iPhone may only allow that tick once the finger is up, so a press gives it again then */
@@ -11,7 +15,7 @@ let owed = 0; addEventListener('touchend', () => { if (flick && performance.now(
 /* since iOS 26.5 only a real finger on a real switch can be felt, so an invisible one lies over what you press */
 const feel = el => { if (!(window.FEELTEST || (/iPhone|iPad/.test(navigator.userAgent) && !navigator.vibrate)) || el.querySelector(':scope>.tk')) return; const i = make('input', {type: 'checkbox', tabIndex: -1, ariaHidden: 'true'}), l = make('label.tk', {ariaHidden: 'true'}, i); i.setAttribute('switch', ''); i.addEventListener('click', e => e.stopPropagation()); el.append(l); };
 /* right is bright and goes up, wrong is dull and goes down. Both can be felt */
-const snd = {pop: () => beep(520, 760, .09), yes: () => { beep(784, 784, .1, .16); beep(1175, 1175, .22, .18, 'triangle', .09); vib([18, 40, 30]); }, win: () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, f, .2, .16, 'triangle', i * .09)); vib([20, 40, 20, 40, 60]); }, no: () => { beep(170, 110, .16, .3, 'square'); beep(130, 70, .26, .32, 'square', .15); vib([90, 60, 140]); }, hit: () => { beep(150, 45, .17, .32, 'sine'); beep(900, 200, .06, .05, 'square'); vib(28); }, tick: () => beep(420, 520, .05, .1)};
+const snd = {pop: () => beep(520, 760, .09), yes: () => { beep(784, 784, .1, .16); beep(1175, 1175, .22, .18, 'triangle', .09); vib([18, 40, 30]); }, win: () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, f, .2, .16, 'triangle', i * .09)); vib([20, 40, 20, 40, 60]); }, no: () => { beep(170, 110, .16, .3, 'square'); beep(130, 70, .26, .32, 'square', .15); vib([90, 60, 140]); }, hit: () => { noisy(.14, 1500, 350, .7); beep(400, 130, .15, .32, 'square'); vib(28); }, tick: () => beep(420, 520, .05, .1)};
 /* the same answer for the eye, for phones that cannot buzz */
 const jolt = (el, ok) => el.animate(ok ? [{scale: 1}, {scale: 1.14}, {scale: .97}, {scale: 1}] : [0, -11, 10, -8, 6, 0].map(x => ({translate: x + 'px 0'})), {duration: ok ? 320 : 380, easing: 'ease-out'});
 /* make('div.a.b', {props}, ...children) */
@@ -42,6 +46,8 @@ class Stage {
   hint(t) { if (!this.hintEl.isConnected) this.dock.prepend(this.hintEl); this.hintEl.textContent = t; }
   /* one round is over. The front of the app decides what to point at next */
   did() {}
+  /* this play walked on into another one without leaving the page */
+  now() {}
   down() { this.th.scrollTo({top: this.th.scrollHeight, behavior: 'smooth'}); }
   put(from, what, quiet) { const same = this.last === from; this.last = from; const c = make('div.c', {}, typeof what === 'string' ? make('div.bub', {}, what) : what), m = make('div.m' + (from === 'you' ? '.me' : '') + (same ? '.same' : ''), {}, this.group ? make('div.n', {}, NAMES[from]) : make('div'), ava(from), c); this.th.append(m); if (!quiet) { snd.pop(); this.down(); setTimeout(() => this.ok && this.down(), 80); } return m; }
   note(t) { this.last = null; this.th.append(make('div.note', {}, t)); this.down(); }

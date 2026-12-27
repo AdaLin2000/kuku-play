@@ -7,7 +7,7 @@ const WRONG = {'missed the bus': ['won a race', 'late for the gym'], 'the dog at
 const STOP = new Set('the a an my your his her in on at of to for with and it is was i you'.split(' ')), key = t => low(t).toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(w => w && !STOP.has(w)).map(w => w.slice(0, 4)), near = (t, ok) => { const a = new Set(key(t)), b = key(ok); return b.length && b.filter(w => a.has(w)).length / b.length >= .5; };
 
 PLAYS.guess = {t: 'Say it. It draws itself.', s: 'Who gets it first?', emo: '🖍️', bg: '#FFDE3B', with: ['theo', 'mia'], group: true, room: 'us three', scene: 'Three friends, three drawings. First right guess gets the point.', steps: ['Say what happened. It draws on the board', 'Mia and Max race to guess it', 'Then they draw, and you race'],
-async go(c) {
+async go(c) { c.now('guess');
   const pts = {you: 0, mia: 0, theo: 0}, cv = Doodle.canvas(), top = make('div.bt', {}), foot = make('div.pts', {}), board = make('div.bd', {}, top, make('div.bc', {}, cv), foot); let round = 0, live = 0;
   const score = who => { foot.replaceChildren(...['you', 'mia', 'theo'].map(w => { const s = make('span', {style: 'background:' + TINT[w]}, WHO[w] + ' ' + pts[w]); if (who && who.includes(w)) s.animate([{transform: 'scale(1.5)'}, {transform: 'none'}], 420); return s; })); };
   const clear = () => c.dock.replaceChildren(c.hintEl);

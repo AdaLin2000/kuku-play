@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* one link for everybody: when there is a newer version, the page fetches it and opens it by itself. release.sh writes the number */
-(() => { const V = '20261228020453'; if (V === 'dev') return;
+(() => { const V = '20261228022248'; if (V === 'dev') return;
   const look = async () => { try { const t = (await (await fetch('version.txt?' + Date.now(), {cache: 'no-store'})).text()).trim(); if (!/^\d+$/.test(t) || t === V || sessionStorage.getItem('kuku-v') === t) return; const page = await (await fetch(location.pathname + location.search, {cache: 'reload'})).text(); if (!page.includes("V = '" + t + "'")) return; sessionStorage.setItem('kuku-v', t); location.reload(); } catch (e) {} };
   look(); document.addEventListener('visibilitychange', () => { if (!document.hidden && /^#?(all)?$/.test(location.hash)) look(); }); })();
 </script>
@@ -353,6 +353,21 @@ body{--veil:36,25,97;--dock:#3A2CAB;--sub:#CFC8FF}body.dark{--veil:0,0,0;--dock:
 .jface .jsay{position:absolute;top:calc(100% - 12px);left:50%;width:max-content!important;translate:-50% 0;background:#FF9ADF;color:#241961;font-weight:900;font-size:16px;line-height:1.1;border-radius:12px;padding:5px 11px;rotate:-3deg}.jface .jsay.no{background:#88E1FF}.jl.sm .jsay{font-size:9px;padding:2px 6px;border-radius:7px;top:calc(100% - 5px)}
 .ptip{position:absolute;left:0;bottom:calc(100% + 12px);z-index:6;width:max-content;max-width:290px;background:#FFDE3B;color:#241961;font-weight:800;font-size:14.5px;line-height:1.25;border-radius:16px;padding:9px 14px;pointer-events:none;animation:srf .25s}.ptip b{display:block;font-size:18px;font-weight:900}.ptip::after{content:"";position:absolute;left:32px;bottom:-6px;width:14px;height:14px;background:inherit;rotate:45deg;border-radius:3px}.jl.pic .ptip{bottom:50px;left:10px;max-width:200px}.jl.pic .ptip::after{bottom:auto;top:-6px}
 .pm{display:grid;justify-items:center;gap:7px;width:100%;color:#fff}.pm b{font-weight:900;line-height:28px;height:28px}.pmb{display:flex;gap:5px;width:min(280px,100%)}.pmb i{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.16)}.pmb .yes{background:#FF9ADF}.pmb .no{background:#88E1FF}.pm small{font-weight:700;font-size:13.5px;color:var(--sub)}
+/* Prank It: one photo, four tools, and how bad it is */
+.wrk{position:relative;border-radius:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.wrk[role]{cursor:pointer}.wrk .fist{z-index:5}.wflash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:60}.wlock{position:absolute;left:50%;top:50%;translate:-50% -50%;background:#1C1C1E;color:#fff;font-weight:900;font-size:15px;border-radius:14px;padding:9px 14px;white-space:nowrap;pointer-events:none}
+.wbar{display:grid;gap:9px;width:100%}.wrank{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:22px}.wrank b{font-weight:900;font-size:calc(15px + var(--d,0)*.05px);line-height:22px;white-space:nowrap}.wrank span{font-weight:800;font-size:13px;color:#D1D1D6;text-align:right}.wfill{height:12px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}.wfill i{display:block;height:100%;width:0;border-radius:6px;transition:width .14s,background .2s}
+.wtools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.wtools>div{position:relative;display:grid;justify-items:center;gap:1px;padding:7px 0 8px;border-radius:18px;background:rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:13px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}.wtools>div:active{scale:.94}.wtools i{font-style:normal;font-size:24px;line-height:1.15}.wtools>[aria-pressed=true]{background:#fff;color:var(--navy)}.gb.wstop{height:44px;min-height:0;font-size:15.5px;padding:0 20px}
+.fm .wbar.sm{gap:7px}.wbar.sm .wtools>div{padding:4px 0 5px;font-size:12px}.wbar.sm .wtools i{font-size:20px}.wbar.sm .wrank b{font-size:15px}.wbar.sm .wrank span{font-size:12px}.fm .okey.wenough{height:38px;flex:none;font-size:14.5px!important;background:rgba(255,255,255,.16)!important;color:#fff!important}.fm .wrk.opic{overflow:visible;background:none}
+.mini.lite>div:first-child{display:none!important}.mini.lite{gap:4px}.th.low{padding-bottom:30px!important}.th.pile{padding-bottom:112px!important}
+/* Pressure Camera: the message itself takes it. Warm, cracked, on fire; or cold, cracked, frozen */
+.jl .jb{position:relative;transition:background .15s,color .15s}.jl .jb::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background-size:100% 100%}.jl .jt{position:relative;z-index:1;transition:font-size .12s}
+.jl.jx.yes.lv1 .jb{background:#7A2B58!important;color:#fff!important}.jl.jx.yes.lv2 .jb{background:#D13A63!important;color:#fff!important}.jl.jx.yes.lv3 .jb{background:linear-gradient(180deg,#FF2D55,#FF8A3D)!important;color:#fff!important}
+.jl.jx.no.lv1 .jb{background:#24506B!important;color:#fff!important}.jl.jx.no.lv2 .jb{background:#2F86B8!important;color:#fff!important}.jl.jx.no.lv3 .jb{background:linear-gradient(180deg,#E6F8FF,#9ADCFF)!important;color:#0E3350!important}
+.jl.lv2 .jb::after{opacity:.75;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none' fill='none' stroke='white' stroke-width='2' vector-effect='non-scaling-stroke'><path d='M200 30L168 38L150 24L122 44L104 36'/><path d='M150 24L146 0'/><path d='M122 44L128 70L112 100'/></svg>")}.jl.lv3 .jb::after{opacity:.95;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none' fill='none' stroke='white' stroke-width='2' vector-effect='non-scaling-stroke'><path d='M200 30L168 38L150 24L122 44L104 36'/><path d='M150 24L146 0'/><path d='M122 44L128 70L112 100'/><path d='M0 62L30 54L48 70L78 56L104 36'/><path d='M48 70L44 100'/><path d='M30 54L22 22L34 0'/><path d='M78 56L88 82L80 100'/><path d='M104 36L92 12L98 0'/><path d='M168 38L178 66L200 80'/></svg>")}.jl.jx.no.lv3 .jb::after{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none' fill='none' stroke='steelblue' stroke-width='2' vector-effect='non-scaling-stroke'><path d='M200 30L168 38L150 24L122 44L104 36'/><path d='M150 24L146 0'/><path d='M122 44L128 70L112 100'/><path d='M0 62L30 54L48 70L78 56L104 36'/><path d='M48 70L44 100'/><path d='M30 54L22 22L34 0'/><path d='M78 56L88 82L80 100'/><path d='M104 36L92 12L98 0'/><path d='M168 38L178 66L200 80'/></svg>")}
+.jl.lv2 .jt,.jl.lv3 .jt{text-transform:uppercase;font-weight:900}.jl.pic .jb::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;mix-blend-mode:hard-light}.jl.pic .jb::after{z-index:2}.jl.pic.yes .jb::before{background:linear-gradient(#FF2D55,#FF8A3D)}.jl.pic.no .jb::before{background:linear-gradient(#5AB8F0,#DFF5FF)}.jl.pic.lv1 .jb::before{opacity:.18}.jl.pic.lv2 .jb::before{opacity:.36}.jl.pic.lv3 .jb::before{opacity:.55}
+.pmb i:not(.yes):not(.no){background:linear-gradient(90deg,rgba(255,255,255,.55) var(--f,0%),rgba(255,255,255,.16) var(--f,0%))}
+.ocard.pl1,.isl.pl1{background:#5E2446!important}.ocard.pl2,.isl.pl2{background:linear-gradient(180deg,#D92B55,#E8743A)!important}.ocard.pl1.plno,.isl.pl1.plno{background:#1F4660!important}.ocard.pl2.plno,.isl.pl2.plno{background:linear-gradient(180deg,#2F86B8,#1E5F8A)!important}
+.omv{justify-self:center;touch-action:none;cursor:grab;padding:12px 60px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.omv img{pointer-events:none}.omd{display:flex;gap:6px;justify-content:center}.omd i{width:26px;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}.omd .on{background:#fff}.omd .up{background:#FF9ADF}.omd .dn{background:#88E1FF}.fm .okey.omsend{background:var(--y)!important;color:var(--navy)!important}
 </style>
 </head>
 <body>
@@ -366,39 +381,40 @@ body{--veil:36,25,97;--dock:#3A2CAB;--sub:#CFC8FF}body.dark{--veil:0,0,0;--dock:
 <section class="ph theo" id="p-theo" aria-label="Max's phone" data-off><header><span class="faces" id="f-theo"></span><div><b>us three</b><small id="s-theo">Joy, Mia</small></div><em>Max's phone</em></header><div class="th" id="t-theo" role="log"></div>
  <div class="cp"><form class="ln" id="fm2"><input id="tx2" autocomplete="off" placeholder="say something as Max"><button class="key">Send</button></form><div class="hint">This phone works too. Guess for Max, or tap the drawing to punch it</div></div></section>
 </main></div>
-<script src="doodle.js?20261228020453"></script>
-<script src="draw.js?20261228020453"></script>
-<script src="book.js?20261228020453"></script>
-<script src="voice.js?20261228020453"></script>
-<script src="chat.js?20261228020453"></script>
-<script src="art.js?20261228020453"></script>
-<script src="lingo.js?20261228020453"></script>
-<script src="replies.js?20261228020453"></script>
-<script src="core.js?20261228020453"></script>
-<script src="motion.js?20261228020453"></script>
-<script src="twin.js?20261228020453"></script>
-<script src="faces.js?20261228020453"></script>
-<script src="poster.js?20261228020453"></script>
-<script src="debris.js?20261228020453"></script>
-<script src="bite.js?20261228020453"></script>
-<script src="plays-1.js?20261228020453"></script>
-<script src="lock.js?20261228020453"></script>
-<script src="mood.js?20261228020453"></script>
-<script src="dare.js?20261228020453"></script>
-<script src="plays-2.js?20261228020453"></script>
-<script src="plays-3.js?20261228020453"></script>
-<script src="plays-4.js?20261228020453"></script>
-<script src="plays-5.js?20261228020453"></script>
-<script src="plays-6.js?20261228020453"></script>
-<script src="join.js?20261228020453"></script>
-<script src="plays-7.js?20261228020453"></script>
-<script src="plays-8.js?20261228020453"></script>
-<script src="plays-9.js?20261228020453"></script>
-<script src="trial.js?20261228020453"></script>
-<script src="day.js?20261228020453"></script>
-<script src="plays-10.js?20261228020453"></script>
-<script src="plays-11.js?20261228020453"></script>
-<script src="plays-12.js?20261228020453"></script>
-<script src="catch.js?20261228020453"></script><script src="app.js?20261228020453"></script>
+<script src="doodle.js?20261228022248"></script>
+<script src="draw.js?20261228022248"></script>
+<script src="book.js?20261228022248"></script>
+<script src="voice.js?20261228022248"></script>
+<script src="chat.js?20261228022248"></script>
+<script src="art.js?20261228022248"></script>
+<script src="lingo.js?20261228022248"></script>
+<script src="replies.js?20261228022248"></script>
+<script src="core.js?20261228022248"></script>
+<script src="motion.js?20261228022248"></script>
+<script src="twin.js?20261228022248"></script>
+<script src="faces.js?20261228022248"></script>
+<script src="poster.js?20261228022248"></script>
+<script src="debris.js?20261228022248"></script>
+<script src="bite.js?20261228022248"></script>
+<script src="wreck.js?20261228022248"></script>
+<script src="plays-1.js?20261228022248"></script>
+<script src="lock.js?20261228022248"></script>
+<script src="mood.js?20261228022248"></script>
+<script src="dare.js?20261228022248"></script>
+<script src="plays-2.js?20261228022248"></script>
+<script src="plays-3.js?20261228022248"></script>
+<script src="plays-4.js?20261228022248"></script>
+<script src="plays-5.js?20261228022248"></script>
+<script src="plays-6.js?20261228022248"></script>
+<script src="join.js?20261228022248"></script>
+<script src="plays-7.js?20261228022248"></script>
+<script src="plays-8.js?20261228022248"></script>
+<script src="plays-9.js?20261228022248"></script>
+<script src="trial.js?20261228022248"></script>
+<script src="day.js?20261228022248"></script>
+<script src="plays-10.js?20261228022248"></script>
+<script src="plays-11.js?20261228022248"></script>
+<script src="plays-12.js?20261228022248"></script>
+<script src="catch.js?20261228022248"></script><script src="app.js?20261228022248"></script>
 </body>
 </html>

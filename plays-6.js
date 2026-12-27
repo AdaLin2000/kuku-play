@@ -10,7 +10,7 @@ const poster = (chain, o = {}) => paperPoster({title: o.title || 'Only drawings 
 const FIRST = {mia: [['there was a little house', 'house'], ['a bus, going nowhere', 'bus']], theo: [['one pizza. alone', 'pizza'], ['this is my car', 'car']]};
 const MORE = {theo: [['then a cat moved in', 'cat'], ['but a ghost wanted it too', 'ghost'], ['so the police came by bike', 'bike'], ['and the cat got a phone', 'phone']], mia: [['and it started raining', 'rain'], ['so they ordered pizza', 'pizza'], ['then a very big bug', 'bug'], ['but it was somebody’s birthday', 'cake']]};
 PLAYS.relay = {t: 'Pass it on.', s: 'One drawing. Everyone adds to it.', emo: '🖍️', bg: '#88E1FF', with: ['theo', 'mia'], group: true, room: 'us three', scene: 'One sheet of paper, three friends.', steps: ['Draw something, or say it', 'Max adds to it. Then Mia. Then you again', 'Watch it grow, and share it'],
-async go(c) {
+async go(c) { c.now('relay');
   const order = ['you', 'theo', 'mia'], cv = Doodle.canvas(), turns = make('div.rl-t', {}), cap = make('div.rl-c', {ariaLive: 'polite'}), sheet = make('div.rl-p', {}, cv), board = make('div.rl', {}, turns, sheet, cap); let sc = null, story = [], round = 0, used = {}, taking = false;
   c.scr.insertBefore(board, c.th); c.scr.classList.add('rlay'); c.raf(dt => { if (sc) Doodle.paint(cv, sc, dt, 1.1); });
   const say = (who, t) => { cap.replaceChildren(ava(who), make('span', {}, t)); cap.animate([{transform: 'translateY(8px)', opacity: 0}, {transform: 'none', opacity: 1}], 200); };
