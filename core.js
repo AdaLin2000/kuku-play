@@ -1,5 +1,5 @@
 /* The small kit behind every prototype: one phone, a chat, a hint, a finger that shows the gesture. */
-const NAMES = {you: 'You', theo: 'Max', mia: 'Mia'}, TINT = {you: '#FFDE3B', theo: '#88E1FF', mia: '#FF9ADF'}, PLAYS = {};
+const NAMES = {you: 'You', theo: 'Max', mia: 'Mia', liv: 'Liv'}, TINT = {you: '#FFDE3B', theo: '#88E1FF', mia: '#FF9ADF', liv: '#C58BFF'}, PLAYS = {};
 let AC, OUT; const awake = () => { try { if (!AC) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} AC = new (window.AudioContext || window.webkitAudioContext)(); const g = AC.createGain(), k = AC.createDynamicsCompressor(); g.gain.value = 2.4; g.connect(k).connect(AC.destination); OUT = g; } if (AC.state !== 'running') AC.resume(); } catch (e) {} };
 /* iPhone only lets a page make sound from a finished tap, so listen for the end of one too. "playback" plays with the ringer off */
 for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, awake, true);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* one link for everybody: when there is a newer version, the page fetches it and opens it by itself. release.sh writes the number */
-(() => { const V = '20261228015137'; if (V === 'dev') return;
+(() => { const V = '20261228020453'; if (V === 'dev') return;
   const look = async () => { try { const t = (await (await fetch('version.txt?' + Date.now(), {cache: 'no-store'})).text()).trim(); if (!/^\d+$/.test(t) || t === V || sessionStorage.getItem('kuku-v') === t) return; const page = await (await fetch(location.pathname + location.search, {cache: 'reload'})).text(); if (!page.includes("V = '" + t + "'")) return; sessionStorage.setItem('kuku-v', t); location.reload(); } catch (e) {} };
   look(); document.addEventListener('visibilitychange', () => { if (!document.hidden && /^#?(all)?$/.test(location.hash)) look(); }); })();
 </script>
@@ -350,6 +350,9 @@ body{--veil:36,25,97;--dock:#3A2CAB;--sub:#CFC8FF}body.dark{--veil:0,0,0;--dock:
 .fcall{position:fixed;z-index:60;background:#FFDE3B;color:#241961;font-weight:800;font-size:15px;border-radius:16px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:srf .3s}.fcall::before{content:"";position:absolute;top:-6px;left:var(--at);width:14px;height:14px;margin-left:-7px;background:inherit;rotate:45deg;border-radius:3px}
 @media(prefers-reduced-motion:reduce){.fbr .nx{animation:none}}
 .fm .obig{width:92px;height:92px;margin-top:42px}
+.jface .jsay{position:absolute;top:calc(100% - 12px);left:50%;width:max-content!important;translate:-50% 0;background:#FF9ADF;color:#241961;font-weight:900;font-size:16px;line-height:1.1;border-radius:12px;padding:5px 11px;rotate:-3deg}.jface .jsay.no{background:#88E1FF}.jl.sm .jsay{font-size:9px;padding:2px 6px;border-radius:7px;top:calc(100% - 5px)}
+.ptip{position:absolute;left:0;bottom:calc(100% + 12px);z-index:6;width:max-content;max-width:290px;background:#FFDE3B;color:#241961;font-weight:800;font-size:14.5px;line-height:1.25;border-radius:16px;padding:9px 14px;pointer-events:none;animation:srf .25s}.ptip b{display:block;font-size:18px;font-weight:900}.ptip::after{content:"";position:absolute;left:32px;bottom:-6px;width:14px;height:14px;background:inherit;rotate:45deg;border-radius:3px}.jl.pic .ptip{bottom:50px;left:10px;max-width:200px}.jl.pic .ptip::after{bottom:auto;top:-6px}
+.pm{display:grid;justify-items:center;gap:7px;width:100%;color:#fff}.pm b{font-weight:900;line-height:28px;height:28px}.pmb{display:flex;gap:5px;width:min(280px,100%)}.pmb i{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.16)}.pmb .yes{background:#FF9ADF}.pmb .no{background:#88E1FF}.pm small{font-weight:700;font-size:13.5px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -363,39 +366,39 @@ body{--veil:36,25,97;--dock:#3A2CAB;--sub:#CFC8FF}body.dark{--veil:0,0,0;--dock:
 <section class="ph theo" id="p-theo" aria-label="Max's phone" data-off><header><span class="faces" id="f-theo"></span><div><b>us three</b><small id="s-theo">Joy, Mia</small></div><em>Max's phone</em></header><div class="th" id="t-theo" role="log"></div>
  <div class="cp"><form class="ln" id="fm2"><input id="tx2" autocomplete="off" placeholder="say something as Max"><button class="key">Send</button></form><div class="hint">This phone works too. Guess for Max, or tap the drawing to punch it</div></div></section>
 </main></div>
-<script src="doodle.js?20261228015137"></script>
-<script src="draw.js?20261228015137"></script>
-<script src="book.js?20261228015137"></script>
-<script src="voice.js?20261228015137"></script>
-<script src="chat.js?20261228015137"></script>
-<script src="art.js?20261228015137"></script>
-<script src="lingo.js?20261228015137"></script>
-<script src="replies.js?20261228015137"></script>
-<script src="core.js?20261228015137"></script>
-<script src="motion.js?20261228015137"></script>
-<script src="twin.js?20261228015137"></script>
-<script src="faces.js?20261228015137"></script>
-<script src="poster.js?20261228015137"></script>
-<script src="debris.js?20261228015137"></script>
-<script src="bite.js?20261228015137"></script>
-<script src="plays-1.js?20261228015137"></script>
-<script src="lock.js?20261228015137"></script>
-<script src="mood.js?20261228015137"></script>
-<script src="dare.js?20261228015137"></script>
-<script src="plays-2.js?20261228015137"></script>
-<script src="plays-3.js?20261228015137"></script>
-<script src="plays-4.js?20261228015137"></script>
-<script src="plays-5.js?20261228015137"></script>
-<script src="plays-6.js?20261228015137"></script>
-<script src="join.js?20261228015137"></script>
-<script src="plays-7.js?20261228015137"></script>
-<script src="plays-8.js?20261228015137"></script>
-<script src="plays-9.js?20261228015137"></script>
-<script src="trial.js?20261228015137"></script>
-<script src="day.js?20261228015137"></script>
-<script src="plays-10.js?20261228015137"></script>
-<script src="plays-11.js?20261228015137"></script>
-<script src="plays-12.js?20261228015137"></script>
-<script src="catch.js?20261228015137"></script><script src="app.js?20261228015137"></script>
+<script src="doodle.js?20261228020453"></script>
+<script src="draw.js?20261228020453"></script>
+<script src="book.js?20261228020453"></script>
+<script src="voice.js?20261228020453"></script>
+<script src="chat.js?20261228020453"></script>
+<script src="art.js?20261228020453"></script>
+<script src="lingo.js?20261228020453"></script>
+<script src="replies.js?20261228020453"></script>
+<script src="core.js?20261228020453"></script>
+<script src="motion.js?20261228020453"></script>
+<script src="twin.js?20261228020453"></script>
+<script src="faces.js?20261228020453"></script>
+<script src="poster.js?20261228020453"></script>
+<script src="debris.js?20261228020453"></script>
+<script src="bite.js?20261228020453"></script>
+<script src="plays-1.js?20261228020453"></script>
+<script src="lock.js?20261228020453"></script>
+<script src="mood.js?20261228020453"></script>
+<script src="dare.js?20261228020453"></script>
+<script src="plays-2.js?20261228020453"></script>
+<script src="plays-3.js?20261228020453"></script>
+<script src="plays-4.js?20261228020453"></script>
+<script src="plays-5.js?20261228020453"></script>
+<script src="plays-6.js?20261228020453"></script>
+<script src="join.js?20261228020453"></script>
+<script src="plays-7.js?20261228020453"></script>
+<script src="plays-8.js?20261228020453"></script>
+<script src="plays-9.js?20261228020453"></script>
+<script src="trial.js?20261228020453"></script>
+<script src="day.js?20261228020453"></script>
+<script src="plays-10.js?20261228020453"></script>
+<script src="plays-11.js?20261228020453"></script>
+<script src="plays-12.js?20261228020453"></script>
+<script src="catch.js?20261228020453"></script><script src="app.js?20261228020453"></script>
 </body>
 </html>

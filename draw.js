@@ -1,5 +1,5 @@
 /* Avatars, the plain strokes that Dupe draws with, and the moments that are ready to say. */
-const FACE = {you: {}, theo: {}, mia: {}}, AV = {you: 'photos/you-delulu.webp', theo: 'photos/theo-face.jpg', mia: 'photos/mia-face.jpg'};
+const FACE = {you: {}, theo: {}, mia: {}, liv: {}}, AV = {you: 'photos/you-delulu.webp', theo: 'photos/theo-face.jpg', mia: 'photos/mia-face.jpg', liv: 'photos/liv-face.jpg'};
 const svg = st => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 172" fill="none" stroke="#241961" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${st.map(d => `<path d="${d}"/>`).join('')}</svg>`;
 /* say = the words. CAPS are said loudly. draw / next = the words that get drawn (default: the words themselves) */
 const READY = [
