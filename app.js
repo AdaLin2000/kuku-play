@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), ORDER = ['pressure', 'mood', 'onekey', 'puzzle', 'voice', 'punch', 'catch', 'dupe', 'haptics', 'side', 'drop'];
+const $ = i => document.getElementById(i), ORDER = ['pressure', 'mood', 'onekey', 'puzzle', 'voice', 'catch', 'dupe', 'haptics', 'side', 'drop'];
 const NAME = {voice: 'Voice Polaroid', pressure: 'Pressure Camera', onekey: 'One Key', puzzle: 'Puzzle Reply', mood: 'Mood Swing', punch: 'Prank It', dupe: 'Dupe This', haptics: 'Haptics', side: 'Side Quest', outside: 'Lock Screen & Widget', catch: 'Catch', drop: 'Drop It', evening: 'One evening', relay: 'Voice Polaroid', guess: 'Voice Polaroid', week: 'Voice Polaroid'};
 const LATER = 'dupe';
 /* four ways to use one thing, switched at the top of the chat */
@@ -9,19 +9,23 @@ const tile = p => make('i', {style: 'overflow:hidden;background:' + p.bg, ariaHi
 const INFO = PLAYS;
 /* the front page: a picture, a name, one short line. Everything else waits inside */
 const LINE = {voice: 'Say it. It draws itself.', pressure: 'Press what they said.', onekey: 'One hand full? Just knock.', puzzle: 'What are you up to?', mood: 'Shake it or nod it.', punch: 'Wreck it. She’ll owe you.', dupe: 'Make yours worse.', haptics: 'A buzz for each answer.', side: 'Go see what Mia found.', outside: 'Answer without opening it.', catch: 'Drop it and it’s your job.', drop: 'Drop it into the photo.'};
-const wideOne = (k, pic, t) => $('gr').append(make('button.big', {onclick: () => { at(0); go(k); }}, pic, make('span', {}, make('b', {}, t), make('span', {}, 'All seven, in one evening'))));
-wideOne('evening', make('i', {style: 'overflow:hidden', ariaHidden: true}, make('img', {src: 'photos/pier.jpg', alt: ''})), 'Start here');
+const wideOne = (k, pic, t) => $('gr').append(make('button.big', {onclick: () => { at(0); go(k); }}, pic, make('span', {}, make('b', {}, t), make('span', {}, 'Six ways to answer a friend'))));
+/* two ways in. Break It is its own page, torn/, and has a way back to here. It took the place of Prank It, which still opens at #punch */
+const pic = src => make('i', {style: 'overflow:hidden', ariaHidden: true}, make('img', {src, alt: ''}));
+$('gr').append(make('button.big', {onclick: () => { location.href = 'torn/'; }}, pic('torn/legs.jpg'), make('span', {}, make('b', {}, 'Break It'), make('span', {}, 'Break a photo. Watch them panic'))));
+wideOne('evening', make('i', {style: 'overflow:hidden;background:#FF9ADF', ariaHidden: true}, make('img', {src: 'photos/liv-laugh.webp', alt: ''})), 'React');
+$('gr').append(make('div.ltr', {}, make('b', {}, 'React, one by one')));
 for (const k of ORDER) { if (k === LATER) { $('gr').append(make('div.ltr', {}, make('b', {}, 'Still thinking'))); } $('gr').append(make('button', {onclick: () => go(k)}, tile(INFO[k]), make('span', {}, make('b', {}, NAME[k]), make('span', {}, LINE[k])))); }
-/* Start here: the seven plays as one evening in one group chat. One short round of each, always the newest version, then
+/* React: the six plays as one evening in one group chat. One short round of each, always the newest version, then
    the next one starts by itself and the chat so far stays above it. One lock screen at the start. The yellow button skips */
-const TOUR = ORDER.slice(0, 7), KEEP = 'kuku-tour'; let step = 0, past = [], trio = true; try { step = Math.min(TOUR.length - 1, +sessionStorage.getItem(KEEP) || 0); } catch (e) {}
+const TOUR = ORDER.slice(0, 6), KEEP = 'kuku-tour'; let step = 0, past = [], trio = true; try { step = Math.min(TOUR.length - 1, +sessionStorage.getItem(KEEP) || 0); } catch (e) {}
 const TALE = {pressure: 'Friday, 5:58pm. Max and Mia keep texting.', mood: '6:30pm. How is everybody?', onekey: '7:15pm. A drink in one hand.', puzzle: '9pm. They want to know about your day.', voice: '10:20pm. Too much to type.', punch: '11pm. Mia had dessert. Without you AND Max.', catch: '11:40pm. Liv and Jas are here too. And nobody has booked Saturday.'};
 const ONLY = {pressure: 'Friday, 5:58pm. Max keeps texting.', puzzle: '9pm. Mia wants to know about your day.', punch: '11pm. Mia had dessert. Without you.'};
 const onward = () => { past = [...$('scr').querySelectorAll('.th>*')].filter(e => !e.querySelector('.dots')).slice(-16); at(step + 1); open('evening'); };
 /* every one of these also lives in a group chat. The switch sits at the top, like the one in Voice Polaroid */
 const BOTH = {pressure: ['theo', 'Max and Mia keep texting.'], mood: ['theo', 'Friday, 5:58pm. How is everybody?'], onekey: ['theo', 'One hand free. Two friends asking.'], puzzle: ['mia', 'Three days, three people. One picture.'], punch: ['mia', 'Mia went for dessert. Without you AND Max.']}; let grp = false, same = false;
 const at = i => { step = i; try { sessionStorage.setItem(KEEP, i); } catch (e) {} };
-let cur = null, form = 'chat', sub = ''; /* sub: in Start here one step can walk on into the next game. Switching the screen stays in that game */
+let cur = null, form = 'chat', sub = ''; /* sub: in React one step can walk on into the next game. Switching the screen stays in that game */
 /* where you play it: in the chat, on the lock screen (with the Dynamic Island), or in a widget. Every one you finish gets a
    tick, and the next one lights up */
 const PLAYED = {}, TRY = {chat: 'Now in the chat', lock: 'Now on your lock screen', widget: 'Now in a widget'};
@@ -37,7 +41,7 @@ function open(k) { if (!same || k !== 'evening') sub = ''; document.querySelecto
   $('sd').replaceChildren(make('div', {style: 'color:#FFDE3B;font-weight:800;font-size:18px;margin-bottom:8px'}, NAME[k]), make('h2', {}, p.t, make('em', {}, p.s)), make('p', {}, p.scene), make('ol', {}, ...p.steps.map(s => make('li', {}, s)))); if (WAYS.some(w => w[0] === k)) $('sd').querySelector('ol').after(make('nav.wayc', {ariaLabel: 'Ways to play'}, ...WAYS.map(([w, n, s]) => make('button', {onclick: () => go(w), ariaPressed: String(w === k)}, make('b', {}, n), make('small', {}, s))))); const st = new Stage(p, $('scr')); st.grp = !!(G && all);
   if (tour) { const sc = st.th.firstChild; old.forEach(e => { e.inert = true; }); sc.before(...old); if (old.length) { const end = () => { st.th.scrollTop = st.th.scrollHeight; }; end(); requestAnimationFrame(end); } let gone = false;
     st.tour = async () => { if (gone) return; gone = true; st.unfinger(); await st.wait(1100); if (step < TOUR.length - 1) { st.dock.replaceChildren(st.hintEl); st.hint('Next: ' + NAME[TOUR[step + 1]]); await st.wait(1500); return onward(); }
-      st.note('One evening. Seven ways to answer'); await st.say(all || p.group ? 'theo' : 'mia', 'best chat of my day'); at(0); st.dock.replaceChildren(st.hintEl, make('div.rw', {}, make('button.yb', {onclick: () => open('evening')}, 'Play again'), make('button.gb', {style: 'height:58px', onclick: () => go('all')}, 'See them all'))); st.hint('Go deeper into any of them'); }; }
+      st.note('One evening. Six ways to answer'); await st.say(all || p.group ? 'theo' : 'mia', 'best chat of my day'); at(0); st.dock.replaceChildren(st.hintEl, make('div.rw', {}, make('button.yb', {onclick: () => open('evening')}, 'Play again'), make('button.gb', {style: 'height:58px', onclick: () => go('all')}, 'See them all'))); st.hint('Go deeper into any of them'); }; }
   if (G) { const h = $('scr').firstChild; h.style.flexWrap = 'wrap'; h.append(make('nav.tabs.duo', {ariaLabel: 'Who you play with'}, ...[[NAMES[G[0]], false], ['Group', true]].map(([n, v]) => make('button', {ariaPressed: String(v === all), onclick: () => { if (v === all) return; if (tour) trio = v; else grp = v; same = true; snd.tick(); open(cur); }}, n)))); } if (!tour && WAYS.some(w => w[0] === k)) { const h = $('scr').firstChild; h.style.flexWrap = 'wrap'; h.append(make('nav.tabs', {ariaLabel: 'Ways to play'}, ...WAYS.map(([w, n]) => make('button', {onclick: () => go(w), ariaPressed: String(w === k)}, n)))); }
   const can = hasForm(k) && !p.lone; fbar.hidden = !can; if (can) fbar.replaceChildren(...FORMS.map(([f, n]) => make('button', {ariaPressed: String(f === form), onclick: () => { if (f === form) return; form = f; same = true; snd.tick(); open(cur); }}, n)));
   const seen = PLAYED[k] = PLAYED[k] || new Set(), left = () => FORMS.map(f => f[0]).filter(f => !seen.has(f)), tabs = () => FORMS.forEach(([f, n], i) => { const b = fbar.children[i]; b.classList.toggle('dn', seen.has(f)); b.ariaLabel = n + (seen.has(f) ? ', played' : ''); }); if (can) tabs();

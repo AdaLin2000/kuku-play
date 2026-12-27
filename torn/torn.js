@@ -92,6 +92,8 @@ const DUO = {im: null}, SIDE = 540;
 /* your own picture then stands for you everywhere: next to your name, and when you guess without the camera */
 const mine = (c, half) => { DUO.im = c; const u = half.toDataURL('image/jpeg', .85), im = loadImg(u); DUO.face = u; for (const m of ['awk', 'sus', 'sad', 'dying']) { CAST.you[m] = u; PIC.you[m] = im; } };
 const myFace = () => DUO.face || 'me-laugh.jpg?3';
+/* back: from the first and last screen to the front page of all the demos, from breaking to the booth */
+const bk = (go, name) => make('button.bk', {ariaLabel: name, onclick: go}, '‹'), out = () => bk(() => { Cam.off(); location.href = '../'; }, 'Back to all');
 function booth() {
   const me = ++TURN, ok = () => me === TURN; Cam.off(); const left = make('div.bl', {}, make('b', {}, 'You')), joy = make('img', {src: 'joy-aura.jpg', alt: 'Joy'}), frame = make('div.booth', {}, left, make('div.br', {}, joy), make('p', {}, 'you + joy')), say = make('p.see', {ariaLive: 'polite'}, 'You two need a bad photo'), foot = make('div.foot'), FACES = ['aura', 'sus', 'dying', 'awk']; let i = 0, timer = 0, busy = false;
   const old = make('button.gh', {onclick: () => { if (ok()) { clearInterval(timer); start('party'); } }}, 'Use an old photo');
@@ -100,7 +102,7 @@ function booth() {
     const c = blank(SIDE, SIDE), x = c.getContext('2d'), h = SIDE / 2, cut = (im, w, t, X, y) => { const k = Math.max(h / w, SIDE / t); x.save(); x.beginPath(); x.rect(X, 0, h, SIDE); x.clip(); x.drawImage(im, X + (h - w * k) / 2, (SIDE - t * k) * y, w * k, t * k); x.restore(); }, jp = PIC.joy[FACES[i % 4]] || PIC.joy.dying; await ready(jp); cut(shot, 450, 600, 0, .3); cut(jp, jp.naturalWidth, jp.naturalHeight, h, .12); x.fillStyle = '#fff'; x.fillRect(h - 3, 0, 6, SIDE); mine(c, shot); Cam.off(); say.textContent = 'Oh no.'; left.replaceChildren(shot); await sleep(700); if (ok()) start('duo'); };
   const turn = () => { i++; joy.src = PIC.joy[FACES[i % 4]] ? PIC.joy[FACES[i % 4]].src : 'joy-aura.jpg'; };
   const go = make('button.cta', {onclick: async () => { if (Cam.v) return snap(); go.disabled = true; go.textContent = 'Allow the camera'; const y = await Cam.on(); if (!ok()) return Cam.off(); go.disabled = false; if (!y) { say.textContent = Cam.why; go.textContent = 'Try the camera again'; return; } left.replaceChildren(Cam.v); Cam.v.play().catch(() => {}); say.textContent = 'Joy is pulling faces. You too'; go.textContent = 'Take it'; timer = setInterval(() => ok() ? busy || turn() : clearInterval(timer), 900); }}, 'Take one with Joy');
-  foot.append(go, old); app.replaceChildren(make('div.pg.brk', {}, make('h1', {}, 'You and Joy.'), frame, say, foot));
+  foot.append(go, old); app.replaceChildren(make('div.pg.brk', {}, out(), make('h1', {}, 'You and Joy.'), frame, say, foot));
 }
 /* ---------- 1. pick it, break it ---------- */
 function start(id = 'party') {
@@ -124,7 +126,7 @@ function start(id = 'party') {
   const after = () => { mark(); if (S.left().length) return; h1.textContent = 'Now ruin Joy’s night.'; hint.textContent = '3:07 AM. Joy is asleep'; tools.hidden = true; foot.replaceChildren(make('button.cta', {onclick: () => { if (!ok()) return; sent = id; arrive({from: 'You', face: myFace(), S, to: 'joy', time: '3:07 AM'}); }}, 'Send it to Joy'), make('button.gh', {onclick: () => ok() && start(id === 'mine' ? 'party' : id)}, 'Start over')); };
   let from = null; stage.addEventListener('pointerdown', e => { if (busy) return; from = [...where(e), e.pointerId]; try { stage.setPointerCapture(e.pointerId); } catch (z) {} }); stage.addEventListener('pointerup', e => { if (!from) return; const f = from; from = null; const p = where(e); hit(tool === 'tear' ? (f[0] + p[0]) / 2 : f[0], tool === 'tear' ? (f[1] + p[1]) / 2 : f[1]); }); stage.addEventListener('pointercancel', () => { from = null; }); stage.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(); } });
   inp.addEventListener('input', text); inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
-  app.replaceChildren(make('div.pg.brk', {}, h1, thumbs, stage, inp, hint, tools, foot, file)); choose(id); for (const k in IMG) if (!IMG[k].complete) IMG[k].addEventListener('load', () => ok() && !S.hits.length && id === k && text(), {once: true});
+  app.replaceChildren(make('div.pg.brk', {}, bk(() => ok() && booth(), 'Back'), h1, thumbs, stage, inp, hint, tools, foot, file)); choose(id); for (const k in IMG) if (!IMG[k].complete) IMG[k].addEventListener('load', () => ok() && !S.hits.length && id === k && text(), {once: true});
 }
 
 /* ---------- 2. it arrives ---------- */
@@ -208,7 +210,7 @@ function film(d) {
 }
 function watch(d, next) {
   const me = ++TURN, F = film(d), cv = make('canvas.clip', {width: F.VW, height: F.VH, role: 'img', ariaLabel: 'The panic, as a video'}), x = cv.getContext('2d'), tip = make('p.tip', {ariaLive: 'polite'}), save = make('button.cta', {disabled: true}, 'Making your video'); let file = null, rec = null, bits = [], t0 = performance.now(), n = 0, first = true;
-  app.replaceChildren(make('div.pg', {style: 'justify-content:space-between'}, cv, tip, save, make('div.rw', {}, make('button.gh', {onclick: () => me === TURN && again()}, 'Play again'), make('button.gh', {onclick: () => { if (me === TURN) next ? next() : booth(); }}, next ? 'Joy wants revenge' : 'Break another'))));
+  app.replaceChildren(make('div.pg', {style: 'justify-content:space-between'}, out(), cv, tip, save, make('div.rw', {}, make('button.gh', {onclick: () => me === TURN && again()}, 'Play again'), make('button.gh', {onclick: () => { if (me === TURN) next ? next() : booth(); }}, next ? 'Joy wants revenge' : 'Break another'))));
   const kind = window.MediaRecorder && cv.captureStream ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(k => { try { return MediaRecorder.isTypeSupported(k); } catch (e) { return false; } }) : null;
   const made = () => { save.disabled = false; save.textContent = 'Share the video'; tip.textContent = 'Made on your phone. Nobody has it yet'; };
   F.draw(x, 0); if (kind) try { const s = cv.captureStream(30); if (TAPE) TAPE.stream.getAudioTracks().forEach(t => s.addTrack(t)); rec = new MediaRecorder(s, {mimeType: kind, videoBitsPerSecond: 5e6}); rec.ondataavailable = e => e.data.size && bits.push(e.data); rec.onstop = () => { if (me !== TURN || !bits.length) return; const type = kind.split(';')[0]; file = new File([new Blob(bits, {type})], 'panic.' + (type === 'video/mp4' ? 'mp4' : 'webm'), {type}); made(); }; rec.start(500); } catch (e) { rec = null; } if (!rec) { save.textContent = 'This browser can’t save video'; tip.textContent = 'Screen record it instead'; }
