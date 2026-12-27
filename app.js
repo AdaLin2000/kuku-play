@@ -7,7 +7,7 @@ const WAYS = [['voice', 'Voice note', 'Send one to Mia'], ['guess', 'Draw & gues
 const tile = p => make('i', {style: 'overflow:hidden;background:' + p.bg, ariaHidden: true}, p.ph ? make('img', {src: `photos/${p.ph}.jpg`, alt: ''}) : p.face ? make('img', {src: `photos/you-${p.face}.webp`, alt: ''}) : p.emo);
 const INFO = PLAYS;
 /* the front page: a picture, a name, one short line. Everything else waits inside */
-const LINE = {voice: 'Say it. It draws itself.', pressure: 'Press what they said.', onekey: 'One hand full? Just knock.', puzzle: 'Your day, in one picture.', mood: 'Shake it or nod it.', punch: 'Ruin her photo. Then fix it.', dupe: 'Make yours worse.', haptics: 'A buzz for each answer.', side: 'Go see what Mia found.', outside: 'Answer without opening it.', catch: 'Drop it and it’s your job.', drop: 'Drop it into the photo.'};
+const LINE = {voice: 'Say it. It draws itself.', pressure: 'Press what they said.', onekey: 'One hand full? Just knock.', puzzle: 'What are you up to?', mood: 'Shake it or nod it.', punch: 'Ruin her photo. Then fix it.', dupe: 'Make yours worse.', haptics: 'A buzz for each answer.', side: 'Go see what Mia found.', outside: 'Answer without opening it.', catch: 'Drop it and it’s your job.', drop: 'Drop it into the photo.'};
 const wideOne = (k, pic, t) => $('gr').append(make('button.big', {onclick: () => { at(0); go(k); }}, pic, make('span', {}, make('b', {}, t), make('span', {}, 'All six, in one evening'))));
 wideOne('evening', make('i', {style: 'overflow:hidden', ariaHidden: true}, make('img', {src: 'photos/pier.jpg', alt: ''})), 'Start here');
 for (const k of ORDER) { if (k === LATER) { $('gr').append(make('div.ltr', {}, make('b', {}, 'Still thinking'))); } $('gr').append(make('button', {onclick: () => go(k)}, tile(INFO[k]), make('span', {}, make('b', {}, NAME[k]), make('span', {}, LINE[k])))); }
@@ -20,7 +20,9 @@ const onward = () => { past = [...$('scr').querySelectorAll('.th>*')].slice(-16)
 /* every one of these also lives in a group chat. The switch sits at the top, like the one in Voice Polaroid */
 const BOTH = {pressure: ['theo', 'Max and Mia keep texting.'], mood: ['theo', 'Friday, 5:58pm. How is everybody?'], onekey: ['theo', 'One hand free. Two friends asking.'], puzzle: ['mia', 'Three days, three people. One picture.'], punch: ['mia', 'Mia went for dessert. Without you AND Max.']}; let grp = false, same = false;
 const at = i => { step = i; try { sessionStorage.setItem(KEEP, i); } catch (e) {} };
-let cur = null;
+let cur = null, form = 'chat';
+/* where you play it: in the chat, on the lock screen, or in the Dynamic Island */
+const fbar = make('nav.fbr', {ariaLabel: 'Where you play it'}); $('play').querySelector('.in').before(fbar);
 const show = v => { document.body.classList.toggle('dark', v !== 'home'); for (const i of ['home', 'play', 'group']) $(i).hidden = i !== v; };
 function open(k) {
   cur = k; const tour = k === 'evening'; if (tour) k = TOUR[step]; const old = tour && trio ? past : []; past = []; window.TOURING = (tour && step > 0) || same; same = false; TURN++; Group.stop(); document.querySelectorAll('body>.pc,body>.cutg,#play .her').forEach(e => e.remove());
@@ -32,7 +34,9 @@ function open(k) {
   if (tour) { const sc = st.th.firstChild; old.forEach(e => { e.inert = true; }); sc.before(...old); if (old.length) { const end = () => { st.th.scrollTop = st.th.scrollHeight; }; end(); requestAnimationFrame(end); } let gone = false;
     st.tour = async () => { if (gone) return; gone = true; st.unfinger(); await st.wait(1100); if (step < TOUR.length - 1) { st.dock.replaceChildren(st.hintEl); st.hint('Next: ' + NAME[TOUR[step + 1]]); await st.wait(1500); return onward(); }
       st.note('One evening. Six ways to answer'); await st.say(all ? 'theo' : 'mia', 'best chat of my day'); at(0); st.dock.replaceChildren(st.hintEl, make('div.rw', {}, make('button.yb', {onclick: () => open('evening')}, 'Play again'), make('button.gb', {style: 'height:58px', onclick: () => go('all')}, 'See them all'))); st.hint('Go deeper into any of them'); }; }
-  if (G) { const h = $('scr').firstChild; h.style.flexWrap = 'wrap'; h.append(make('nav.tabs.duo', {ariaLabel: 'Who you play with'}, ...[[NAMES[G[0]], false], ['Group', true]].map(([n, v]) => make('button', {ariaPressed: String(v === all), onclick: () => { if (v === all) return; if (tour) trio = v; else grp = v; same = true; snd.tick(); open(cur); }}, n)))); } if (!tour && WAYS.some(w => w[0] === k)) { const h = $('scr').firstChild; h.style.flexWrap = 'wrap'; h.append(make('nav.tabs', {ariaLabel: 'Ways to play'}, ...WAYS.map(([w, n]) => make('button', {onclick: () => go(w), ariaPressed: String(w === k)}, n)))); } p.go(st);
+  if (G) { const h = $('scr').firstChild; h.style.flexWrap = 'wrap'; h.append(make('nav.tabs.duo', {ariaLabel: 'Who you play with'}, ...[[NAMES[G[0]], false], ['Group', true]].map(([n, v]) => make('button', {ariaPressed: String(v === all), onclick: () => { if (v === all) return; if (tour) trio = v; else grp = v; same = true; snd.tick(); open(cur); }}, n)))); } if (!tour && WAYS.some(w => w[0] === k)) { const h = $('scr').firstChild; h.style.flexWrap = 'wrap'; h.append(make('nav.tabs', {ariaLabel: 'Ways to play'}, ...WAYS.map(([w, n]) => make('button', {onclick: () => go(w), ariaPressed: String(w === k)}, n)))); }
+  const can = hasForm(k) && !p.lone; fbar.hidden = !can; if (can) fbar.replaceChildren(...FORMS.map(([f, n]) => make('button', {ariaPressed: String(f === form), onclick: () => { if (f === form) return; form = f; same = true; snd.tick(); open(cur); }}, n)));
+  can && form !== 'chat' ? playForm(st, k, form) : p.go(st);
 }
 function go(k) { if (location.hash.slice(1) === k) open(k); else location.hash = k; }
 addEventListener('hashchange', () => open(location.hash.slice(1)));

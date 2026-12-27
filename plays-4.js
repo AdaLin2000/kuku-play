@@ -44,7 +44,7 @@ async go(c) {
   /* four ways in. Each one ends by offering the others, on a clean copy of the photo */
   const KIND = {'Bite it': 'bite', 'Tear it': 'tear', 'Spill on it': 'spill', 'Punch it': 'punch'}, used = new Set();
   function menu(first) {
-    const kit = {img: ia, slot, W, her: H, mine: FA, hers: FB, front: () => front(slot, 'mia'), peek: () => peek(2200), end: off => { if (c.tour) { off(); return c.tour(); } c.dock.replaceChildren(c.hintEl, make('button.yb', {onclick: () => { off(); payback(); }}, c.grp ? 'Now it’s Max’s turn' : 'Now it’s Mia’s turn')); }};
+    const kit = {img: ia, slot, W, her: H, mine: FA, hers: FB, front: () => front(slot, 'mia'), peek: () => peek(2200), end: off => { const go = make('button.yb', {onclick: () => { off(); payback(); }}, c.grp ? 'Now it’s Max’s turn' : 'Now it’s Mia’s turn'); c.dock.replaceChildren(c.hintEl, c.tour ? make('div.rw', {}, go, make('button.gb', {style: 'height:58px', onclick: () => { off(); c.tour(); }}, 'I’m done')) : go); }};
     const all = [['🦷', 'Bite it', bite], ['✋', 'Tear it', () => tearIt(c, kit)], ['☕', 'Spill on it', () => spillIt(c, kit)], ['👊', 'Punch it', () => punchIt(c, kit)]], ways = all.filter(w => !used.has(KIND[w[1]]));
     const g = make('div.ways', {}, ...ways.map(([i, n, f]) => make('button', {onclick: () => { c.unfinger(); g.remove(); seg.remove(); used.add(KIND[n]); H.did({'Bite it': 'Something bit your photo', 'Tear it': 'tore your photo in half', 'Spill on it': 'spilled coffee on your photo', 'Punch it': 'is punching your photo'}[n]); f(); }}, make('i', {ariaHidden: true}, i), n))); const seg = make('div.seg.where', {role: 'group', ariaLabel: 'Where it lands on Mia’s phone'}, ...PLACES.map(([p, n]) => make('button', {ariaPressed: String(p === where), onclick: e => { where = p; [...seg.children].forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); H.place(p); snd.pop(); peek(1900, true); if (p !== 'chat') { H.on(); c.hint('She will see it on her ' + {lock: 'lock screen and Dynamic Island', widget: 'home screen'}[p]); } else c.hint('She will see it in the chat'); }}, n))); c.dock.replaceChildren(c.hintEl, seg, g); c.hint(used.size ? 'Get her back. No repeats' : 'Where should it land? Then pick a prank'); if (first) setTimeout(() => c.ok && g.isConnected && c.finger(g.firstChild, 'tap'), 350);
   }
@@ -52,7 +52,7 @@ async go(c) {
   menu(true);
 
   function bite() {
-    c.dock.replaceChildren(c.hintEl); c.hint('Tap the part you want'); see(big); setTimeout(() => c.ok && !big.dataset.off && c.finger(big, 'tap'), 450); delete big.dataset.off;
+    c.dock.replaceChildren(c.hintEl); c.hint('Tap the part you want'); feel(big); see(big); setTimeout(() => c.ok && !big.dataset.off && c.finger(big, 'tap'), 450); delete big.dataset.off;
     const hit = e => { if (big.dataset.off) return; let [x, y] = at(big, e); const b = Object.assign(biteAt(clamp(x, 6, 194), clamp(y, 6, 166), Math.floor(Math.random() * 900)), {tx: x, ty: y}); if (hers.bites.some(o => Math.hypot(o.tx - b.tx, o.ty - b.ty) < 44)) return c.hint('You already had that part. Try another'); big.dataset.off = 1; big.removeEventListener('click', hit); c.unfinger(); take(b); }; big.addEventListener('click', hit);
   }
   async function take(b) {
@@ -72,11 +72,10 @@ async go(c) {
   /* her turn, and never with the same prank: you pick for her, it happens to your photo on both phones */
   const LEFT = {bite: ['🦷', 'Bite it'], tear: ['✋', 'Tear it'], spill: ['☕', 'Spill on it'], punch: ['👊', 'Punch it']}, SAYS = {bite: ['it learned from you', 'it still wants your drink'], tear: ['oops', 'i’m keeping the tape'], spill: ['oh no. my coffee', 'it smells better now'], punch: ['that was for the pudding', 'and i’m not sorry']};
   async function payback() {
-    if (c.tour) return c.tour();
     if (used.size > 3) used.clear(); H.off(); H.place('chat'); c.dock.replaceChildren(c.hintEl); const W = c.grp ? 'theo' : 'mia', N = NAMES[W]; if (c.grp) await c.say('mia', 'MAX. do something'); await c.say(W, c.grp ? 'on it' : 'my turn'); const g = make('div.ways', {}); c.dock.append(g); c.hint(`You are ${N} now. Pick a different one`); H.say('Get Joy back. With a different one');
     const k = await new Promise(r => { for (const q of Object.keys(LEFT)) if (!used.has(q)) g.append(make('button', {onclick: () => { c.unfinger(); snd.tick(); r(q); }}, make('i', {ariaHidden: true}, LEFT[q][0]), LEFT[q][1])); setTimeout(() => c.ok && g.isConnected && c.finger(g.firstChild, 'tap'), 300); });
     used.add(k); c.dock.replaceChildren(c.hintEl); c.hint(''); front(my, 'you'); await c.wait(500); await strike(k); H.say('even'); await c.say(W, SAYS[k][0]); if (c.grp) await c.say('mia', 'thank you max'); await c.wait(300); front(my, 'you'); c.hint('Rub your photo to fix it'); const was = (mine.marks || []).map(m => m.t); await rubOff(c, my, p => { (mine.marks || []).forEach((m, i) => { m.t = was[i] * (1 - p); }); if (p >= 1) { mine.marks = []; mine.bites.length = 0; } redo(mine); }); H.say('how did you fix it'); await c.say(W, SAYS[k][1]);
-    const out = used.size > 3; c.hint(out ? 'All four. You are even now' : c.grp ? 'They got you. Your move' : 'She got you. Your move'); buttons([out ? 'Start over' : 'Get her back', () => { if (out) used.clear(); fresh(); }]);
+    const out = used.size > 3; c.hint(out ? 'All four. You are even now' : c.grp ? 'They got you. Your move' : 'She got you. Your move'); buttons([out ? 'Start over' : 'Get her back', () => { if (out) used.clear(); fresh(); }], ...(c.tour ? [['I’m done', () => c.tour()]] : []));
   }
   const run = (m, ms, on) => new Promise(r => { const t0 = performance.now(); let n = 0; c.raf(() => { m.t = Math.min(1, (performance.now() - t0) / ms); redo(mine); const q = Math.floor(m.t * 14); if (q > n) { n = q; on(q); } if (m.t >= 1) { r(); return false; } }); }), jump = () => { for (const el of [my, my.twin]) el.animate([{transform: 'none'}, {transform: 'translate(-8px,-5px) rotate(-4deg)'}, {transform: 'translate(6px,4px) rotate(3deg)'}, {transform: 'none'}], 280); };
   async function strike(k) {

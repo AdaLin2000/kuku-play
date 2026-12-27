@@ -10,21 +10,23 @@ function browserEar() {
   let part = () => {}, fin = () => {}, r = null, text = '', over = null;
   return {onPartial(f) { part = f; }, onFinal(f) { fin = f; },
     start({language} = {}) { return new Promise((ok, no) => {
-      let on = false, bad = null; text = ''; r = new SR(); const me = r; r.continuous = true; r.interimResults = true; r.lang = language === 'zh' ? 'zh-CN' : language === 'en' ? 'en-US' : navigator.language; keep(true);
+      let on = false, bad = null; text = ''; r = new SR(); const me = r; r.continuous = true; r.interimResults = true; r.lang = window.TALK && TALK[language] ? TALK[language][1] : language === 'zh' ? 'zh-CN' : 'en-US'; hot(true); keep(true);
       r.onstart = () => { on = true; keep(false); ok(); };
       r.onresult = e => { text = [...e.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(); part({text}); };
       r.onerror = e => { bad = {code: /not-allowed|service/.test(e.error) ? 'not_granted' : e.error === 'no-speech' ? 'no_speech' : 'upstream_error'}; };
-      r.onend = () => { if (r === me) r = null; if (text) fin({text}); if (!on || (bad && bad.code === 'not_granted')) no(bad || {code: 'upstream_error'}); if (over) over(); };
-      try { r.start(); } catch (e) { r = null; no({code: 'upstream_error'}); } }); },
+      r.onend = () => { if (r === me) r = null; hot(false); if (text) fin({text}); if (!on || (bad && bad.code === 'not_granted')) no(bad || {code: 'upstream_error'}); if (over) over(); };
+      try { r.start(); } catch (e) { r = null; hot(false); no({code: 'upstream_error'}); } }); },
     stop() { return new Promise(d => { if (!r) return d(); over = () => { over = null; d(); }; setTimeout(() => over && over(), 1500); try { r.stop(); } catch (e) { d(); } }); }};
 }
-window.Ear = {lang: /^zh/i.test(navigator.language || '') ? 'zh' : 'en', state: 'wait',
+/* an iPhone page that only plays may not listen: say so before the microphone opens, and go back after */
+let open = 0; const hot = on => { open = Math.max(0, open + (on ? 1 : -1)); try { if (navigator.audioSession) navigator.audioSession.type = open ? 'play-and-record' : 'playback'; } catch (e) {} };
+window.Ear = {lang: (/^(zh|fr|es|ru)/i.exec(navigator.language || '') || ['en'])[0].toLowerCase(), state: 'wait',
   get(f) { const none = () => { const d = SR ? browserEar() : null; Ear.state = d ? 'on' : 'off'; f(d); };
     if (window.claude && claude.use) claude.use('dictation').then(d => { if (d) { Ear.state = 'on'; f(d); } else none(); }).catch(none); else setTimeout(none, 0); }};
 /* your real voice, kept in this page only. ask() from a tap; then start() and stop() at any time */
-window.Rec = {ok: false,
-  async ask() { if (Rec.ok) return true; if (!navigator.mediaDevices || !window.MediaRecorder) return false; keep(true); try { const s = await navigator.mediaDevices.getUserMedia({audio: true}); s.getTracks().forEach(t => t.stop()); keep(false); return Rec.ok = true; } catch (e) { return false; } },
-  async start() { if (!Rec.ok) return null; try { const s = await navigator.mediaDevices.getUserMedia({audio: true}), r = new MediaRecorder(s), bits = []; r.ondataavailable = e => bits.push(e.data); r.start(); return {stop: () => new Promise(d => { r.onstop = () => { s.getTracks().forEach(t => t.stop()); d(bits.length ? URL.createObjectURL(new Blob(bits, {type: r.mimeType})) : ''); }; r.state === 'inactive' ? r.onstop() : r.stop(); })}; } catch (e) { return null; } }};
+window.Rec = {ok: false, mode: 0,
+  async ask() { if (Rec.ok) return true; if (!navigator.mediaDevices || !window.MediaRecorder) return false; keep(true); hot(true); try { const s = await navigator.mediaDevices.getUserMedia({audio: true}); s.getTracks().forEach(t => t.stop()); keep(false); return Rec.ok = true; } catch (e) { keep(false); return false; } finally { hot(false); } },
+  async start() { if (!Rec.ok) return null; hot(true); try { const s = await navigator.mediaDevices.getUserMedia({audio: true}), r = new MediaRecorder(s), bits = []; r.ondataavailable = e => bits.push(e.data); r.start(); return {stop: () => new Promise(d => { r.onstop = () => { s.getTracks().forEach(t => t.stop()); hot(false); d(bits.length ? URL.createObjectURL(new Blob(bits, {type: r.mimeType})) : ''); }; r.state === 'inactive' ? r.onstop() : r.stop(); })}; } catch (e) { hot(false); return null; } }};
 /* what to tell a person when it cannot listen */
 Ear.why = x => { const c = x && x.code; return c === 'not_granted' ? 'The microphone is off for this page. Type it instead' : c === 'dismissed' ? 'Tap again and allow the microphone' : c === 'rate_limited' ? 'The microphone is busy. Try again in a moment' : c === 'unavailable' ? 'No microphone here. Type it instead' : 'That didn’t work. Tap again, or type it'; };
 

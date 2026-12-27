@@ -121,7 +121,7 @@ Guesses at most 5 words. Messages at most 9 words, lowercase, dry, kind, like re
     return r && typeof r === 'object' ? r : null; } catch (e) { if (e && e.code === 'not_granted') ai = null; return null; }
 }
 const merge = (d, r) => { if (!r) return; const no = (Array.isArray(r.no) ? r.no : []).map(x => str(x, 40)).filter(Boolean); d.ok = str(r.ok, 44) || d.ok; if (no.length > 1) d.no = no.slice(0, 2); for (const k of ['theo', 'mia', 'hit', 'after', 'nextSay']) d[k] = str(r[k], 120) || d[k]; const ws = a => { const l = (Array.isArray(a) ? a : []).filter(w => typeof w === 'string' && Doodle.known(w)).slice(0, 6); return l.length ? l : null; }, w = ws(r.draw); if (w && !Doodle.things(d.sc)) { Doodle.clean(d.sc); w.forEach(x => Doodle.hear(d.sc, x)); } d.next = ws(r.next) || d.next; };
-const own = t => ({say: t, ok: t.length > 34 ? t.slice(0, 32) + '…' : t, no: mix(['joined a cult', 'got a new pet', 'lost a bet', 'robbed a bakery', 'became famous']).slice(0, 2), theo: 'wait. is that you?', mia: 'only you. only ever you', hit: 'i cannot look at this'});
+const own = (t, lang) => ({say: t, ok: t.length > 34 ? t.slice(0, 32) + '…' : t, ...fit(t, lang)});
 /* ---------- saying it ---------- */
 let rec = null, fin = '', draft = null, auto = null;
 const hint = t => { $('hint').textContent = t; };
