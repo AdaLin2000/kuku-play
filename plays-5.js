@@ -1,4 +1,4 @@
-/* Press what a friend sends. First with words, then with your own face, which always carries its words too. Slide your own face to a side: good or bad. Then press his message, again and again: your
+/* Press what a friend sends. With words, and with your own face, which always carries its words too. Slide your own face to a side: good or bad. Then press his message, again and again: your
    face, or your words, on it get bigger and wilder, everything shakes harder, and twice the whole phone goes with it. No words needed.
    One lock screen, then you stay in here. A web page cannot feel force, so it counts taps, and a quick tap counts for more
    than a slow one. */
@@ -46,11 +46,11 @@ async go(c) {
   const list = c.next ? THINGS.slice(1, 2) : c.tour ? (c.grp ? GROUP : THINGS).slice(0, 2) : c.grp ? GROUP : THINGS;
   /* only faces with three strengths each belong here: a single photo cannot show how much */
   FACEPIC = null;
-  /* the first one is answered in words, so you learn the tapping. Then the camera, and the same thing with your face */
-  const back = !c.next && cameBack() === (c.tour ? 'evening' : 'pressure'); let from1 = back ? 1 : 0, asked = false; if (!c.next && !back) await lockOn(c, '5:58').enter('theo', [list[0].say]);
-  const faces = async () => { if (asked) return; asked = true; if (back || (!haveFaces() && !window.TOURING)) await filmFaces(c, {intro: !back}); if (c.ok) c.note('Same thing, with your face'); };
+  /* on its own: words first, so you learn the tapping, then the camera and your face. In Start here: your face first, then words */
+  const back = !c.next && cameBack() === (c.tour ? 'evening' : 'pressure'); let from1 = back && !c.tour ? 1 : 0, asked = false; if (!c.next && !back) await lockOn(c, '5:58').enter('theo', [list[0].say]);
+  const faces = async () => { if (asked) return; asked = true; if (back || (!haveFaces() && !window.TOURING)) await filmFaces(c, {intro: !back}); if (c.ok && !c.tour) c.note('Same thing, with your face'); };
   for (;;) {
-    for (let i = from1; i < list.length; i++) { WORDS = !i && !c.next; if (i && !c.next) { await faces(); if (!c.ok) return; } await c.wait(350); await one(list[i]); await c.wait(1100); } from1 = 0;
+    for (let i = from1; i < list.length; i++) { WORDS = !c.next && (c.tour ? i > 0 : !i); if (c.tour && i) c.note('Same thing, in words'); if (!WORDS && !c.next) { await faces(); if (!c.ok) return; } await c.wait(350); await one(list[i]); await c.wait(1100); } from1 = 0;
     if (c.tour) return c.tour();
     if (c.next) { mini.remove(); c.hint(''); return c.next(); } c.did();
     await new Promise(r => { c.dock.replaceChildren(make('button.yb', {onclick: r}, 'Go again')); }); c.last = null;
@@ -72,7 +72,7 @@ async go(c) {
     requestAnimationFrame(() => move(0)); setTimeout(() => c.ok && !side && !over && c.finger(knob, 'shake'), 500);
     feel(big.el); big.el.tabIndex = 0; big.el.setAttribute('role', 'button'); big.el.setAttribute('aria-label', `${H1}: ${d.say}. Press it`); const held = new Map();
     await new Promise(done => {
-      const hit = (px, py, held1) => { if (over || LEVEL(n) > 2) return; const no = side === 'no', was = LEVEL(n); if (!n) { c.unfinger(); tip.remove(); who.hidden = true; meter.hidden = false; c.hint('Stop, and it stays'); }
+      const hit = (px, py, held1) => { if (over || LEVEL(n) > 2) return; const no = side === 'no', was = LEVEL(n); if (!n) { c.unfinger(); tip.remove(); who.hidden = true; meter.hidden = false; c.hint('Stop, and it stays'); setTimeout(() => c.ok && c.down(), 60); /* the meter makes the bottom taller: keep his message in view */ }
         const gap = performance.now() - last, fast = gap < 240; last = performance.now(); pw += held1 ? 1 : !n ? 1 : fast ? 1.6 : gap < 480 ? 1 : .6; n = Math.max(1, Math.round(pw)); t0 = performance.now(); heat = Math.min(1, heat + .06); const k = LEVEL(n); both.forEach(b => b.press(px, py, n)); buzz(BZZ[side][k], k); mw.textContent = UPTO(k) + side; mw.style.fontSize = 19 + k * 3 + 'px'; [...mb.children].forEach((e, i) => { e.className = i <= k ? side : ''; }); [...mb.children].forEach((e, i) => e.style.setProperty('--f', i === k + 1 ? Math.round((n - STEP[k]) / (STEP[k + 1] - STEP[k]) * 100) + '%' : '0%')); if (k > 2) { c.hint('MAX. That’s the limit'); held.clear(); both.forEach(b => b.hold(false)); setTimeout(() => c.ok && go(), 1500); } mt.textContent = k > 2 ? 'It can’t get stronger than this' : fast || held1 ? 'Fast! That counts more' : 'Faster makes it stronger';
         /* every press is felt, and each one a little more than the last */
         const a = Math.min(15, 2 + n * .65); if (!calm) for (const s of [c.scr, H && H.wide ? H.her : null]) if (s) s.animate([{translate: `${any([-a, a])}px ${no ? a : -a}px`}, {translate: `${any([-a, a]) * .5}px ${a * .3}px`}, {translate: '0 0'}], 110 + n * 3); vib(RUMBLE[k]); noisy(.07 + k * .05, no ? 900 : 1500, no ? 300 : 420, .12 + k * .26);
