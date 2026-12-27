@@ -170,3 +170,6 @@ function watch(d) {
 /* ---------- start ---------- */
 const boot = () => { const m = location.hash.match(/^#n=([\w-]+)(?:\.([\w-]+))?$/), n = m && unpack(m[1]); if (n) n.face = faceSrc(m[2]); n ? arrive(n) : location.hash === '#write' ? write() : arrive({from: 'Max', face: 'max.jpg', start: IDEAS[0][0], end: IDEAS[0][1]}); };
 addEventListener('hashchange', boot); addEventListener('pagehide', () => Cam.off()); boot();
+
+/* a remembered old page swaps itself for the new one, once, and only before the note is opened */
+(async () => { try { const mine = document.querySelector('script[src^="torn.js"]').getAttribute('src'), t = await (await fetch(location.pathname, {cache: 'reload'})).text(), now = (t.match(/torn\.js\?\d+/) || [])[0]; if (now && now !== mine && TURN < 2 && !Cam.s && sessionStorage.getItem('torn-new') !== now) { sessionStorage.setItem('torn-new', now); location.reload(); } } catch (e) {} })();
