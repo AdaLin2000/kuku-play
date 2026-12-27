@@ -4,13 +4,14 @@
    Both are drawn here: a web page can reach neither the phone's own hand-over nor the real island.
    joinUp(c, H, {half(side) -> canvas, full() -> canvas}) */
 {
-const box = (w, cv) => make('div.jhalf', {style: `width:${w}`}, cv), SIZE = 'min(260px,calc(var(--pw,100vw)*.66))', tap = b => new Promise(r => b.addEventListener('click', r, {once: true}));
+const box = (w, cv) => make('div.jhalf', {style: `width:${w}`}, cv), SIZE = innerHeight < 760 && innerWidth < 760 ? '160px' : 'min(260px,calc(var(--pw,100vw)*.66))', tap = b => new Promise(r => b.addEventListener('click', r, {once: true}));
 const chord = () => { [392, 523, 659, 1046].forEach((f, i) => beep(f, f * 1.01, .5, .06, 'sine', i * .07)); beep(120, 60, .3, .2, 'sine'); vib([30, 40, 90]); };
 /* light from the point where they touch: a glow, then two rings that bend the whole screen */
 function light(l, x, y) { const g = make('i.jglow', {style: `left:${x};top:${y}`}), rings = [0, 1, 2].map(() => make('i.jring', {style: `left:${x};top:${y}`})); l.append(g, ...rings); g.animate([{transform: 'translate(-50%,-50%) scale(.1)', opacity: 0}, {transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .25}, {transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0}], {duration: 1700, easing: 'ease-out', fill: 'forwards'}); rings.forEach((r, i) => r.animate([{transform: 'translate(-50%,-50%) scale(0)', opacity: .95}, {transform: 'translate(-50%,-50%) scale(1)', opacity: 0}], {duration: 1300, delay: i * 190, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'both'})); setTimeout(() => { g.remove(); rings.forEach(r => r.remove()); }, 2100); }
 const whole = (host, cv, from) => { host.replaceChildren(cv); host.animate([{transform: `translate(${from}) scale(.15)`, opacity: 0, filter: 'blur(14px) brightness(2)'}, {transform: 'scale(1.06)', opacity: 1, filter: 'blur(0) brightness(1.2)', offset: .7}, {transform: 'none', filter: 'none'}], {duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)'}); };
 
 window.joinUp = async (c, H, o) => {
+  if (c.tour) { await touch(c, H, o); return true; }
   const a = make('button.yb', {}, 'We’re together'), b = make('button.gb', {style: 'height:58px'}, 'We’re far apart'); c.dock.replaceChildren(c.hintEl, make('div.rw', {}, a, b)); c.hint('Where is Mia right now?'); setTimeout(() => c.ok && a.isConnected && c.finger(a, 'tap'), 500);
   const near = await Promise.race([tap(a).then(() => true), tap(b).then(() => false)]); c.unfinger(); c.dock.replaceChildren(c.hintEl); c.hint(''); await (near ? touch : island)(c, H, o); return near;
 };
@@ -18,7 +19,7 @@ window.joinUp = async (c, H, o) => {
 async function touch(c, H, o) {
   const wide = H.wide, mine = box(SIZE, o.half('l')), h = make('h3', {}, 'Touch the top of her phone'), s = make('div.jsub', {}, wide ? 'Drag this whole phone to Mia’s' : Motion.on ? 'Bump two phones, or drag your half up' : 'Drag your half up to her phone'), l = c.layer(h, mine, s); l.classList.add('jl2'); let hers, lz, hh, hs; const two = [c.scr, H.her];
   if (wide) { hers = box(SIZE, o.half('r')); hh = make('h3', {}, 'Joy is right here'); hs = make('div.jsub', {}, 'Hold still'); lz = make('div.lay.jl2', {}, hh, hers, hs); H.her.append(lz); lz.style.top = H.her.firstChild.offsetHeight + 'px'; two.forEach(p => { p.style.transformOrigin = '50% 100%'; p.style.position = 'relative'; p.style.zIndex = 6; p.style.transition = 'transform .4s'; }); }
-  else { hers = box('150px', o.half('r')); l.prepend(make('div.jpeer', {}, hers, make('em', {}, 'Mia’s phone'))); }
+  else { hers = box(innerHeight < 760 ? '118px' : '150px', o.half('r')); l.prepend(make('div.jpeer', {}, hers, make('em', {}, 'Mia’s phone'))); }
   /* tilted so the tops lean in, like two hands reaching out. p = 0 apart, 1 touching */
   const T = 5, rise = c.scr.offsetHeight * Math.sin(T * Math.PI / 180), gap = wide ? H.her.getBoundingClientRect().left - c.scr.getBoundingClientRect().right : 0, meet = rise - gap / 2, FAR = 46, lean = p => { two[0].style.transform = `translateX(${-meet - FAR * (1 - p)}px) rotate(${T}deg)`; two[1].style.transform = `translateX(${meet + FAR * (1 - p)}px) rotate(${-T}deg)`; };
   const grip = wide ? l : mine; grip.style.cursor = 'grab'; grip.tabIndex = 0; grip.setAttribute('role', 'button'); grip.setAttribute('aria-label', 'Touch Mia’s phone'); if (wide) setTimeout(() => lean(0), 50); let far = 0;

@@ -1,12 +1,12 @@
 /* Voice Polaroid in the group: one says a line, it draws itself on the board, the others race to guess it.
-   You draw, then Mia, then Theo. The guesser and the one who drew both score. */
+   You draw, then Mia, then Max. The guesser and the one who drew both score. */
 {
-const low = t => t.replace(/[A-Z]{2,}/g, x => x.toLowerCase()), WHO = {you: 'Joy', mia: 'Mia', theo: 'Theo'}, mix = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const low = t => t.replace(/[A-Z]{2,}/g, x => x.toLowerCase()), WHO = {you: 'Joy', mia: 'Mia', theo: 'Max'}, mix = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 const WRONG = {'missed the bus': ['won a race', 'late for the gym'], 'the dog ate my homework': ['the dog can read', 'book club for dogs'], 'spider in the shower': ['washed my pet', 'the pipe broke']};
 /* typed guesses do not have to be word for word */
 const STOP = new Set('the a an my your his her in on at of to for with and it is was i you'.split(' ')), key = t => low(t).toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(w => w && !STOP.has(w)).map(w => w.slice(0, 4)), near = (t, ok) => { const a = new Set(key(t)), b = key(ok); return b.length && b.filter(w => a.has(w)).length / b.length >= .5; };
 
-PLAYS.guess = {t: 'Say it. It draws itself.', s: 'Who gets it first?', emo: '🖍️', bg: '#FFDE3B', with: ['theo', 'mia'], group: true, room: 'us three', scene: 'Three friends, three drawings. First right guess gets the point.', steps: ['Say what happened. It draws on the board', 'Mia and Theo race to guess it', 'Then they draw, and you race'],
+PLAYS.guess = {t: 'Say it. It draws itself.', s: 'Who gets it first?', emo: '🖍️', bg: '#FFDE3B', with: ['theo', 'mia'], group: true, room: 'us three', scene: 'Three friends, three drawings. First right guess gets the point.', steps: ['Say what happened. It draws on the board', 'Mia and Max race to guess it', 'Then they draw, and you race'],
 async go(c) {
   const pts = {you: 0, mia: 0, theo: 0}, cv = Doodle.canvas(), top = make('div.bt', {}), foot = make('div.pts', {}), board = make('div.bd', {}, top, make('div.bc', {}, cv), foot); let round = 0, live = 0;
   const score = who => { foot.replaceChildren(...['you', 'mia', 'theo'].map(w => { const s = make('span', {style: 'background:' + TINT[w]}, WHO[w] + ' ' + pts[w]); if (who && who.includes(w)) s.animate([{transform: 'scale(1.5)'}, {transform: 'none'}], 420); return s; })); };
@@ -37,7 +37,7 @@ async go(c) {
     }
     /* ---------- who won ---------- */
     const best = Math.max(...Object.values(pts)), top3 = Object.keys(pts).filter(w => pts[w] === best); c.last = null; c.th.append(make('div.sum', {}, make('small', {}, 'After ' + (round + 1) + (round ? ' rounds' : ' round')), make('b', {}, top3.length > 1 ? 'It’s a tie. Nobody is happy' : WHO[top3[0]] + ' wins'), make('small', {}, Object.keys(pts).map(w => WHO[w] + ' ' + pts[w]).join('   ')))); snd.yes(); c.down(); await c.wait(700); await c.say(top3.includes('theo') ? 'theo' : 'theo', top3.includes('theo') ? 'i am an artist' : 'again. i was not ready'); round++;
-    for (;;) { const s = make('button.yb', {}, 'Share the drawings'), a = make('button.gb', {style: 'height:58px'}, 'Play again'); c.dock.replaceChildren(c.hintEl, make('div.rw', {}, s, a)); c.hint('Can your other friends guess them?'); const w = await new Promise(r => { s.addEventListener('click', () => r('s')); a.addEventListener('click', () => r('a')); }); if (w === 'a') break; if (await shareIt(c, shown, {title: 'Our night, badly drawn.', first: ' drew', rest: ' drew'})) break; }
+    for (;;) { const w = await nextUp(c, 'relay', 'Pass it on', {'Share': 's', 'Play again': 'a'}, 'Can your other friends guess them?'); if (w === 'a') break; if (await shareIt(c, shown, {title: 'Our night, badly drawn.', first: ' drew', rest: ' drew'})) break; }
     clear(); c.hint('');
   }
 }};

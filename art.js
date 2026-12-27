@@ -42,11 +42,14 @@ const FAMOUS = [
 const SET = [f('M20 8L180 8C186 8 188 11 188 16L188 132C188 138 186 140 180 140L20 140C14 140 12 138 12 132L12 16C12 11 14 8 20 8Z', '#2B2740'), f('M24 16L176 16C179 16 180 18 180 20L180 128C180 131 179 132 176 132L24 132C21 132 20 131 20 128L20 20C20 18 21 16 24 16Z', '#D8E9FF', false)], VIEWER = [f('M60 172C62 152 74 150 80 146C70 122 82 112 96 112C112 112 122 124 112 146C122 150 134 152 134 172Z', '#FF7FB8'), pen('M84 128C90 122 102 122 108 128', 2)];
 const move = (its, x, y, s) => its.map(i => ({...i, box: 1, d: i.d.replace(/A([\d.]+) ([\d.]+) (\d) (\d) (\d) (-?[\d.]+) (-?[\d.]+)|(-?[\d.]+)[ ,](-?[\d.]+)/g, (m, r1, r2, a, b, c, ex, ey, px, py) => px !== undefined ? `${(+px * s + x).toFixed(1)} ${(+py * s + y).toFixed(1)}` : `A${(r1 * s).toFixed(1)} ${(r2 * s).toFixed(1)} ${a} ${b} ${c} ${(ex * s + x).toFixed(1)} ${(ey * s + y).toFixed(1)}`), w: (i.w || 3) * Math.max(.75, s)}));
 const pic = (w, say) => /\b(watch|show|series|episode|movie|film|netflix|binge|season)|看|剧|电影/i.test(say) ? [...SET, ...move(w.items(), 27, 5, .73), ...VIEWER] : w.items();
+/* the same dark line as every other drawing, no colours */
+const dark = h => { const n = parseInt(h.length === 4 ? h.slice(1).replace(/./g, '$&$&') : h.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 < 62; };
+const plain = its => its.map(i => !i.fill || !/^#/.test(i.fill) ? i : dark(i.fill) ? {...i, fill: i.line ? '#fff' : INK} : {...i, fill: '#fff', line: true, w: i.line ? i.w : 1.8});
 const EXTRA = [[2, 2, .32], [136, 2, .32]], SKIPS = /^(scribble|person|zz|tv|friend|family)/;
-const famous = (sc, say) => { const w = FAMOUS.find(x => x.re.test(say)); if (!w || sc.who === w.n) return !!w; sc.who = w.n; sc.title = w.n; sc.layers = null; sc.now = 0; add(sc, {items: pic(w, say)}, 0); return true; };
+const famous = (sc, say) => { const w = FAMOUS.find(x => x.re.test(say)); if (!w || sc.who === w.n) return !!w; sc.who = w.n; sc.title = w.n; sc.layers = null; sc.now = 0; add(sc, {items: plain(pic(w, say))}, 0); return true; };
 const hear = Doodle.hear, known = Doodle.known;
 /* every place that listens goes through here, so a famous name turns the paper into that one picture as it is said */
-Doodle.hear = (sc, w, all) => { const hit = hear(sc, w, all); if (!sc.finish) return hit; sc.said = all || ((sc.said || '') + ' ' + w); const was = sc.who, f0 = famous(sc, sc.said); if (f0 && was === sc.who && sc.layers && !sc.claude) { const tv = pic(FAMOUS.find(x => x.n === sc.who), sc.said); if (tv.length !== sc.layers[0].items.length) sc.layers[0].items = tv; } return hit || (f0 && !was); };
+Doodle.hear = (sc, w, all) => { const hit = hear(sc, w, all); if (!sc.finish) return hit; sc.said = all || ((sc.said || '') + ' ' + w); const was = sc.who, f0 = famous(sc, sc.said); if (f0 && was === sc.who && sc.layers && !sc.claude) { const tv = plain(pic(FAMOUS.find(x => x.n === sc.who), sc.said)); if (tv.length !== sc.layers[0].items.length) sc.layers[0].items = tv; } return hit || (f0 && !was); };
 Doodle.known = w => known(w) || FAMOUS.some(x => x.re.test(w)); window.isFamous = t => FAMOUS.some(x => x.re.test(t));
 
 /* ---------- Claude draws one whole picture, line by line, while you look ---------- */

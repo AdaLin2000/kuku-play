@@ -2,11 +2,11 @@
    three hits and it is coming to you. Hit it and it flies on, the friend it reaches hits it back. Eight hits and it is
    full: hold it until it pops, and one question falls out for everybody. Where you hit it is where it goes. */
 {
-const SEATS = [['liv', 'Liv', 16, 21], ['theo', 'Theo', 84, 21], ['mia', 'Mia', 12, 41], ['jas', 'Jas', 88, 41]], G = 1.05, K = 2.1, FULL = 8, SCALE = [262, 294, 330, 392, 440, 523, 587, 659];
+const SEATS = [['liv', 'Liv', 16, 21], ['theo', 'Max', 84, 21], ['mia', 'Mia', 12, 41], ['jas', 'Jas', 88, 41]], G = 1.05, K = 2.1, FULL = 8, SCALE = [262, 294, 330, 392, 440, 523, 587, 659];
 /* what can fall out: the question, who the others pick (you is you), and what they say when you are done */
 const ROUNDS = [
   {q: 'Who would cry first at the airport?', votes: {liv: 'theo', theo: 'you', mia: 'you', jas: 'mia'}, me: [['theo', 'you cried at a car advert'], ['mia', 'TWICE']], not: [['theo', 'i had something in my eye'], ['mia', 'for four hours?']]},
-  {q: 'Who is late on Saturday?', votes: {liv: 'theo', theo: 'mia', mia: 'theo', jas: 'theo'}, me: [['theo', 'finally someone else'], ['mia', 'set two alarms']], not: [['theo', 'i am already late for this'], ['mia', 'dinner is at 7. for theo it is at 6']]},
+  {q: 'Who is late on Saturday?', votes: {liv: 'theo', theo: 'mia', mia: 'theo', jas: 'theo'}, me: [['theo', 'finally someone else'], ['mia', 'set two alarms']], not: [['theo', 'i am already late for this'], ['mia', 'dinner is at 7. for max it is at 6']]},
   {q: 'Who gets lost inside a mall?', votes: {liv: 'mia', theo: 'you', mia: 'you', jas: 'you'}, me: [['mia', 'we found you in a sofa'], ['theo', 'asleep']], not: [['mia', 'it was a big mall'], ['theo', 'it had one floor']]}];
 let round = 0;
 const pic = (w, z) => make('img', {src: w === 'you' ? 'photos/you-side.webp' : `photos/${w}-face.jpg`, alt: '', draggable: false, style: `width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;background:#FFDE3B;display:block`});

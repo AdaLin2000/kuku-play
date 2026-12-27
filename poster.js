@@ -2,7 +2,7 @@
    each in their own handwriting, with folds and grain on top. 1080 x 1920, the size of a story.
    paperPoster({title, small, foot, items: [{who, say, sc, shut}]}, howMany)   lines: a list of {who, say} under one big sheet */
 {
-const W = 1080, H = 1920, F = 'ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif', HAND = {you: '"Noteworthy","Bradley Hand","Segoe Print",cursive', theo: '"Marker Felt","Chalkboard SE","Comic Sans MS",cursive', mia: '"Bradley Hand","Noteworthy","Segoe Print",cursive'}, INKS = {you: '#3B2BC0', theo: '#0879B5', mia: '#D0257F'}, WHO = {you: 'Joy', theo: 'Theo', mia: 'Mia'}, CUT = {you: 'photos/you-dying.webp', theo: 'photos/theo-face.jpg', mia: 'photos/mia-face.jpg'};
+const W = 1080, H = 1920, F = 'ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif', HAND = {you: '"Noteworthy","Bradley Hand","Segoe Print",cursive', theo: '"Marker Felt","Chalkboard SE","Comic Sans MS",cursive', mia: '"Bradley Hand","Noteworthy","Segoe Print",cursive'}, INKS = {you: '#3B2BC0', theo: '#0879B5', mia: '#D0257F'}, WHO = {you: 'Joy', theo: 'Max', mia: 'Mia'}, CUT = {you: 'photos/you-dying.webp', theo: 'photos/theo-face.jpg', mia: 'photos/mia-face.jpg'};
 Object.values(CUT).forEach(s => shot(s)); window.INKS = INKS;
 const rnd = s => () => { s = Math.imul(s ^ s >>> 15, s | 1); s ^= s + Math.imul(s ^ s >>> 7, s | 61); return ((s ^ s >>> 14) >>> 0) / 4294967296; };
 /* a tile of paper grain and a sheet of folds, made once */

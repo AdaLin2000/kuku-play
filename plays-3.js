@@ -14,6 +14,9 @@ function play(c, pl, text, s) { return new Promise(done => { const bars = [...pl
 
 /* hold and say it: the drawing appears word by word. o = {hint, list, send}. Resolves with the line and its drawing */
 window.SAID = [];
+/* one round is over: the next way to play opens by itself, unless you pick something else. o = {label: value} */
+window.nextUp = (c, key, name, o, hint) => new Promise(r => { const go = make('button.yb.auto', {}, make('span', {}, 'Next: ' + name)), end = () => { clearTimeout(t); if (c.ok) location.hash = key; }, t = setTimeout(end, 6000); go.addEventListener('click', end);
+  const rest = Object.entries(o).map(([k, v]) => make('button.gb', {style: 'height:46px;padding:0 18px', onclick: () => { clearTimeout(t); c.unfinger(); r(v); }}, k)); c.dock.replaceChildren(c.hintEl, go, make('div.rw', {}, ...rest)); c.hint(hint || 'It goes on by itself'); });
 window.sayLine = (c, o = {}) => { const list = o.list || READY; return new Promise(done => {
     const key = make('button.yb', {style: 'width:100%;max-width:320px'}, 'Tap to talk'), inp = make('input', {type: 'text', placeholder: 'Or type it', maxLength: 140, ariaLabel: 'Type what happened', enterKeyHint: 'go'}), lang = make('button.lg', {type: 'button', ariaLabel: 'Language you speak', onclick: () => { Ear.lang = Ear.lang === 'zh' ? 'en' : 'zh'; lang.textContent = Ear.lang === 'zh' ? 'Chinese' : 'English'; }}, Ear.lang === 'zh' ? 'Chinese' : 'English'), form = make('form.gf.sf', {}, lang, inp, make('button', {ariaLabel: 'Draw it'}, '↑')), more = make('div.ch', {style: 'width:calc(100% + 28px);margin:0 -14px'}); let l = null, sc = null, said = [], live = false, turn = 0;
     list.forEach(d => more.append(make('button', {onclick: () => sample(d)}, low(d.say)))); c.dock.replaceChildren(c.hintEl, key, form, more); c.hint(o.hint || 'Your hands are full. Tap and just say it'); setTimeout(() => c.ok && !l && c.finger(key, 'tap'), 350);
@@ -35,13 +38,13 @@ window.sayLine = (c, o = {}) => { const list = o.list || READY; return new Promi
         words.textContent = ''; ws.forEach(w => words.append(make('span' + (Doodle.known(w) ? '.hit' : ''), {}, w), ' ')); }); }
       catch (x) { clearTimeout(quiet); if (me === turn) { close(); c.hint(Ear.why(x)); } } });
     /* a line of your own, said or typed. What the pen does not know, Claude adds while you look */
-    const own = t => { const d = Group.own(t); land(d); const more = make('p.dst', {}, 'Drawing the rest…'), rest = drawRest(t, d.sc, Group.ai); let ok = false; const box = acts; setTimeout(() => { if (!ok && box.isConnected && Group.ai) box.before(more); }, 250); d.wait = Promise.all([Group.think(t), rest]).then(([r]) => Group.merge(d, r)); rest.then(() => { ok = true; more.remove(); }); };
+    const own = t => { const d = Group.own(t); land(d); const miss = Group.ai ? [] : missing(t).slice(0, 3); if (miss.length) acts.before(make('p.dst', {}, 'Can’t draw yet: ' + miss.join(', '))); const more = make('p.dst', {}, 'Drawing the rest…'), rest = drawRest(t, d.sc, Group.ai); let ok = false; const box = acts; setTimeout(() => { if (!ok && box.isConnected && Group.ai) box.before(more); }, 250); d.wait = Promise.all([Group.think(t), rest]).then(([r]) => Group.merge(d, r)); rest.then(() => { ok = true; more.remove(); }); };
     form.addEventListener('submit', async e => { e.preventDefault(); const t = inp.value.trim(); if (!t || l) return; inp.value = ''; inp.blur(); paint(); const me = ++turn; for (const w of /[\u3400-\u9fff]/.test(t) ? [t] : t.split(/\s+/)) { if (me !== turn) return; word(w, Doodle.hear(sc, w)); await c.wait(190); } await c.wait(350); if (me === turn) own(t); });
   }); };
 
 PLAYS.voice = {t: 'Voice notes', s: 'your friends actually open.', emo: '🎙️', bg: '#FFDE3B', with: ['mia'], scene: 'Takeout in both hands. The cat did something. Mia is in a meeting.', steps: ['Tap and say it. It draws itself', 'Mia can’t listen, but she can look and guess', 'She answers now and plays it later'],
 async go(c) {
-  const head = c.scr.firstChild, tag = make('em', {}, 'Your phone'); head.append(tag); head.querySelector('small').textContent = 'in a meeting'; let first = true;
+  const head = c.scr.firstChild, tag = make('em', {}, 'Your phone'); head.append(tag); if (!c.grp) head.querySelector('small').textContent = 'in a meeting'; let first = true;
   /* the same thread seen from either phone */
   const row = (mine, el, foot) => { const m = make('div.m' + (mine ? '.me' : ''), {}, make('div'), ava(mine ? pov : pov === 'you' ? 'mia' : 'you'), make('div.c', {}, el, foot || null)); c.th.append(m); snd.pop(); c.down(); setTimeout(() => c.ok && c.down(), 80); return m; };
   let pov = 'you'; const bub = (mine, t) => row(mine, make('div.bub', {}, t)), st = t => make('div.st', {}, t);
@@ -55,6 +58,7 @@ async go(c) {
   for (;;) {
     if (first) { await c.wait(300); const o = old(true); row(true, o.el, st('Sent this morning. Not played')); o.p.b.addEventListener('click', () => c.hint('An ordinary voice note. Mia never got to it')); await c.wait(500); bub(false, 'in a meeting til 4. can’t listen to anything'); await c.wait(600); }
     const d = await sayLine(c); d.sc.skip(); d.len = secs(d.say); const mineN = note(d, true); row(true, mineN.el, st('Sent')); mineN.pl.b.addEventListener('click', () => play(c, mineN.pl, low(d.say), d.len));
+    if (c.tour) { c.dock.replaceChildren(c.hintEl); c.hint('No sound needed. They can see it'); await c.wait(900); await c.say('mia', 'in a meeting. but i can SEE it'); await c.say(c.grp ? 'theo' : 'mia', 'hahaha “' + low(d.say) + '”'); return c.tour(); }
     const over = make('button.yb', {}, 'See it on Mia’s phone'); c.dock.replaceChildren(c.hintEl, over); c.hint('A voice note, with a drawing on top'); setTimeout(() => c.ok && over.isConnected && c.finger(over, 'tap'), 500); await once(over);
 
     /* ---------- Mia's phone ---------- */
@@ -74,7 +78,7 @@ async go(c) {
 
     /* ---------- your phone again: one was opened, one was not ---------- */
     phone('you', 'Same friend, same day.'); head.querySelector('small').textContent = 'online'; row(true, old(true).el, st('Not played')); await c.wait(500); const e = note(d, true); row(true, e.el, make('div.st.hot', {}, 'Mia guessed, answered and played it')); e.pl.b.addEventListener('click', () => play(c, e.pl, low(d.say), d.len)); await c.wait(500); bub(false, d.mia || 'only you. only ever you'); await c.wait(500); await typing(false, 'send me these from now on');
-    const again = make('button.yb', {}, 'Say something else'); const game = make('button.gb', {style: 'height:58px', onclick: () => { location.hash = 'guess'; }}, 'Make it a game'); c.dock.replaceChildren(c.hintEl, make('div.rw', {}, again, game)); c.hint('One of them got opened'); await once(again); first = false; phone('you', 'Your turn again. Say anything.'); head.querySelector('small').textContent = 'online'; await c.wait(300);
+    await nextUp(c, 'guess', 'Draw & guess', {'Say something else': 1}, 'One of them got opened'); first = false; phone('you', 'Your turn again. Say anything.'); head.querySelector('small').textContent = 'online'; await c.wait(300);
   }
 }};
 }
