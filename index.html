@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* one link for everybody: when there is a newer version, the page fetches it and opens it by itself. release.sh writes the number */
-(() => { const V = '20261228045635'; if (V === 'dev') return;
+(() => { const V = '20261228052311'; if (V === 'dev') return;
   const look = async () => { try { const t = (await (await fetch('version.txt?' + Date.now(), {cache: 'no-store'})).text()).trim(); if (!/^\d+$/.test(t) || t === V || sessionStorage.getItem('kuku-v') === t) return; const page = await (await fetch(location.pathname + location.search, {cache: 'reload'})).text(); if (!page.includes("V = '" + t + "'")) return; sessionStorage.setItem('kuku-v', t); location.reload(); } catch (e) {} };
   look(); document.addEventListener('visibilitychange', () => { if (!document.hidden && /^#?(all)?$/.test(location.hash)) look(); }); })();
 </script>
@@ -373,7 +373,7 @@ body{--veil:36,25,97;--dock:#3A2CAB;--sub:#CFC8FF}body.dark{--veil:0,0,0;--dock:
 </style>
 </head>
 <body>
-<div id="home" data-v><div class="hw"><h1>Pick one</h1><div class="gr" id="gr"></div></div></div>
+<style>.gr .pi{position:relative;overflow:hidden;display:block}.gr .pi img{position:absolute;object-fit:cover;width:auto;height:auto;border-radius:4px}.gr .pi s{position:absolute;text-decoration:none;line-height:1}.gr .pi .tb{position:absolute;background:#fff;color:#241961;border-radius:11px;padding:5px 7px;line-height:1.05;letter-spacing:0;white-space:nowrap}.pi del{text-decoration-thickness:3px;text-decoration-color:#FF3B5C}.gr .pi .tp{position:absolute;left:21px;top:7px;width:34px;height:62px;border-radius:9px;background:#241961;border:2.5px solid #fff}.gr .pi .kn{position:absolute;border:2.5px solid #fff;border-radius:50%;border-top-color:transparent;border-bottom-color:transparent}.gr .pi .ps{position:absolute;left:0;top:0;right:0;height:22px;background:rgba(36,25,97,.82)}.gr .pi .ps::before,.gr .pi .ps::after{content:"";position:absolute;left:33px;top:5px;width:4px;height:12px;background:#fff;border-radius:1px}.gr .pi .ps::after{left:40px}.gr .pi .sl{position:absolute;left:8px;bottom:9px;width:32px;height:34px;border:2.5px dashed #fff;border-radius:7px}</style><div id="home" data-v><div class="hw"><h1>Pick one</h1><div class="gr" id="gr"></div></div></div>
 <div id="play" data-v hidden><div class="top"><button class="bk" data-home aria-label="Back to all">‹</button><div class="tt"><strong id="pt"></strong><small id="ps"></small></div><button id="pr">Restart</button><button id="pn">Next</button></div><div class="in"><aside class="side" id="sd"></aside><section class="ph" id="scr"></section></div></div>
 <div id="group" data-v hidden><div class="top"><button class="bk" data-home aria-label="Back to all">‹</button><div class="tt"><strong id="gt"></strong></div><button id="flip">Max's phone</button><button id="snd" aria-pressed="true">Sound</button><button id="again">Restart</button><claude-share></claude-share></div>
 <main>
@@ -383,40 +383,40 @@ body{--veil:36,25,97;--dock:#3A2CAB;--sub:#CFC8FF}body.dark{--veil:0,0,0;--dock:
 <section class="ph theo" id="p-theo" aria-label="Max's phone" data-off><header><span class="faces" id="f-theo"></span><div><b>us three</b><small id="s-theo">Joy, Mia</small></div><em>Max's phone</em></header><div class="th" id="t-theo" role="log"></div>
  <div class="cp"><form class="ln" id="fm2"><input id="tx2" autocomplete="off" placeholder="say something as Max"><button class="key">Send</button></form><div class="hint">This phone works too. Guess for Max, or tap the drawing to punch it</div></div></section>
 </main></div>
-<script src="doodle.js?20261228045635"></script>
-<script src="draw.js?20261228045635"></script>
-<script src="book.js?20261228045635"></script>
-<script src="voice.js?20261228045635"></script>
-<script src="chat.js?20261228045635"></script>
-<script src="art.js?20261228045635"></script>
-<script src="lingo.js?20261228045635"></script>
-<script src="replies.js?20261228045635"></script>
-<script src="core.js?20261228045635"></script>
-<script src="motion.js?20261228045635"></script>
-<script src="twin.js?20261228045635"></script>
-<script src="faces.js?20261228045635"></script>
-<script src="poster.js?20261228045635"></script>
-<script src="debris.js?20261228045635"></script>
-<script src="bite.js?20261228045635"></script>
-<script src="wreck.js?20261228045635"></script>
-<script src="plays-1.js?20261228045635"></script>
-<script src="lock.js?20261228045635"></script>
-<script src="mood.js?20261228045635"></script>
-<script src="dare.js?20261228045635"></script>
-<script src="plays-2.js?20261228045635"></script>
-<script src="plays-3.js?20261228045635"></script>
-<script src="plays-4.js?20261228045635"></script>
-<script src="plays-5.js?20261228045635"></script>
-<script src="plays-6.js?20261228045635"></script>
-<script src="join.js?20261228045635"></script>
-<script src="plays-7.js?20261228045635"></script>
-<script src="plays-8.js?20261228045635"></script>
-<script src="plays-9.js?20261228045635"></script>
-<script src="trial.js?20261228045635"></script>
-<script src="day.js?20261228045635"></script>
-<script src="plays-10.js?20261228045635"></script>
-<script src="plays-11.js?20261228045635"></script>
-<script src="plays-12.js?20261228045635"></script>
-<script src="catch.js?20261228045635"></script><script src="app.js?20261228045635"></script>
+<script src="doodle.js?20261228052311"></script>
+<script src="draw.js?20261228052311"></script>
+<script src="book.js?20261228052311"></script>
+<script src="voice.js?20261228052311"></script>
+<script src="chat.js?20261228052311"></script>
+<script src="art.js?20261228052311"></script>
+<script src="lingo.js?20261228052311"></script>
+<script src="replies.js?20261228052311"></script>
+<script src="core.js?20261228052311"></script>
+<script src="motion.js?20261228052311"></script>
+<script src="twin.js?20261228052311"></script>
+<script src="faces.js?20261228052311"></script>
+<script src="poster.js?20261228052311"></script>
+<script src="debris.js?20261228052311"></script>
+<script src="bite.js?20261228052311"></script>
+<script src="wreck.js?20261228052311"></script>
+<script src="plays-1.js?20261228052311"></script>
+<script src="lock.js?20261228052311"></script>
+<script src="mood.js?20261228052311"></script>
+<script src="dare.js?20261228052311"></script>
+<script src="plays-2.js?20261228052311"></script>
+<script src="plays-3.js?20261228052311"></script>
+<script src="plays-4.js?20261228052311"></script>
+<script src="plays-5.js?20261228052311"></script>
+<script src="plays-6.js?20261228052311"></script>
+<script src="join.js?20261228052311"></script>
+<script src="plays-7.js?20261228052311"></script>
+<script src="plays-8.js?20261228052311"></script>
+<script src="plays-9.js?20261228052311"></script>
+<script src="trial.js?20261228052311"></script>
+<script src="day.js?20261228052311"></script>
+<script src="plays-10.js?20261228052311"></script>
+<script src="plays-11.js?20261228052311"></script>
+<script src="plays-12.js?20261228052311"></script>
+<script src="catch.js?20261228052311"></script><script src="app.js?20261228052311"></script>
 </body>
 </html>
