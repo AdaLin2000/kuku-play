@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* one link for everybody: when there is a newer version, the page fetches it and opens it by itself. release.sh writes the number */
+(() => { const V = '20261228014720'; if (V === 'dev') return;
+  const look = async () => { try { const t = (await (await fetch('version.txt?' + Date.now(), {cache: 'no-store'})).text()).trim(); if (!/^\d+$/.test(t) || t === V || sessionStorage.getItem('kuku-v') === t) return; const page = await (await fetch(location.pathname + location.search, {cache: 'reload'})).text(); if (!page.includes("V = '" + t + "'")) return; sessionStorage.setItem('kuku-v', t); location.reload(); } catch (e) {} };
+  look(); document.addEventListener('visibilitychange', () => { if (!document.hidden && /^#?(all)?$/.test(location.hash)) look(); }); })();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kuku, ten things to try</title>
 <meta name="claude:search" content="Ten playable Kuku interaction prototypes, each one a real chat with a concrete scene: talk and get a bad drawing, tap to show how much, one key with five gestures, drag two pictures together, shake your face, punch a picture on both phones, copy a drawing, four vibrations, a side quest and a flying head that restarts a dead group chat. Plus one group chat that combines several. Indigo and yellow.">
@@ -357,39 +363,39 @@ body{--veil:36,25,97;--dock:#3A2CAB;--sub:#CFC8FF}body.dark{--veil:0,0,0;--dock:
 <section class="ph theo" id="p-theo" aria-label="Max's phone" data-off><header><span class="faces" id="f-theo"></span><div><b>us three</b><small id="s-theo">Joy, Mia</small></div><em>Max's phone</em></header><div class="th" id="t-theo" role="log"></div>
  <div class="cp"><form class="ln" id="fm2"><input id="tx2" autocomplete="off" placeholder="say something as Max"><button class="key">Send</button></form><div class="hint">This phone works too. Guess for Max, or tap the drawing to punch it</div></div></section>
 </main></div>
-<script src="doodle.js"></script>
-<script src="draw.js"></script>
-<script src="book.js"></script>
-<script src="voice.js"></script>
-<script src="chat.js"></script>
-<script src="art.js"></script>
-<script src="lingo.js"></script>
-<script src="replies.js"></script>
-<script src="core.js"></script>
-<script src="motion.js"></script>
-<script src="twin.js"></script>
-<script src="faces.js"></script>
-<script src="poster.js"></script>
-<script src="debris.js"></script>
-<script src="bite.js"></script>
-<script src="plays-1.js"></script>
-<script src="lock.js"></script>
-<script src="mood.js"></script>
-<script src="dare.js"></script>
-<script src="plays-2.js"></script>
-<script src="plays-3.js"></script>
-<script src="plays-4.js"></script>
-<script src="plays-5.js"></script>
-<script src="plays-6.js"></script>
-<script src="join.js"></script>
-<script src="plays-7.js"></script>
-<script src="plays-8.js"></script>
-<script src="plays-9.js"></script>
-<script src="trial.js"></script>
-<script src="day.js"></script>
-<script src="plays-10.js"></script>
-<script src="plays-11.js"></script>
-<script src="plays-12.js"></script>
-<script src="catch.js"></script><script src="app.js"></script>
+<script src="doodle.js?20261228014720"></script>
+<script src="draw.js?20261228014720"></script>
+<script src="book.js?20261228014720"></script>
+<script src="voice.js?20261228014720"></script>
+<script src="chat.js?20261228014720"></script>
+<script src="art.js?20261228014720"></script>
+<script src="lingo.js?20261228014720"></script>
+<script src="replies.js?20261228014720"></script>
+<script src="core.js?20261228014720"></script>
+<script src="motion.js?20261228014720"></script>
+<script src="twin.js?20261228014720"></script>
+<script src="faces.js?20261228014720"></script>
+<script src="poster.js?20261228014720"></script>
+<script src="debris.js?20261228014720"></script>
+<script src="bite.js?20261228014720"></script>
+<script src="plays-1.js?20261228014720"></script>
+<script src="lock.js?20261228014720"></script>
+<script src="mood.js?20261228014720"></script>
+<script src="dare.js?20261228014720"></script>
+<script src="plays-2.js?20261228014720"></script>
+<script src="plays-3.js?20261228014720"></script>
+<script src="plays-4.js?20261228014720"></script>
+<script src="plays-5.js?20261228014720"></script>
+<script src="plays-6.js?20261228014720"></script>
+<script src="join.js?20261228014720"></script>
+<script src="plays-7.js?20261228014720"></script>
+<script src="plays-8.js?20261228014720"></script>
+<script src="plays-9.js?20261228014720"></script>
+<script src="trial.js?20261228014720"></script>
+<script src="day.js?20261228014720"></script>
+<script src="plays-10.js?20261228014720"></script>
+<script src="plays-11.js?20261228014720"></script>
+<script src="plays-12.js?20261228014720"></script>
+<script src="catch.js?20261228014720"></script><script src="app.js?20261228014720"></script>
 </body>
 </html>
